@@ -18,19 +18,17 @@ import dev.nextftc.telemetry.ftc.DriverStationBackend;
 public final class Context implements AutoCloseable {
     public final HardwareMap hardwareMap;
     public final ElapsedTime loopTimer;
+    public final VoltageSensor voltageSensor;
     private final TelemetryBackend dashboardBackend;
 
     public Context(OpMode opMode, ElapsedTime loopTimer) {
         hardwareMap = opMode.hardwareMap;
         this.loopTimer = loopTimer;
+        voltageSensor = hardwareMap.voltageSensor.iterator().next();
 
         dashboardBackend = new DriverStationBackend(FtcDashboard.getInstance().getTelemetry());
 
         Telemetry.getRegistry().register(dashboardBackend);
-    }
-
-    public VoltageSensor voltageSensor() {
-        return hardwareMap.voltageSensor.iterator().next();
     }
 
     public Servo servo(String name) {

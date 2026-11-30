@@ -18,11 +18,15 @@ public final class Turret {
     public static double incrementDegrees = 2.5;
     public static double kP = 0.025;
     public static double kD = 0.0009;
+    public static double kI = 0;
+    public static double iZone = 2;
     public static boolean logCurrent = false;
 
     private static double transferAngle = 0;
 
-    private final Controller controller = Controller.proportional(() -> kP).plus(Controller.derivative(() -> kD));
+    private final Controller controller = Controller.proportional(() -> kP)
+            .plus(Controller.derivative(() -> kD))
+            .plus(Controller.integral(() -> kI, () -> iZone, () -> 1.0, () -> Double.POSITIVE_INFINITY));
     private final DcMotorEx motor;
     private final Context context;
     private final TelemetryTable table = Telemetry.table("Turret");

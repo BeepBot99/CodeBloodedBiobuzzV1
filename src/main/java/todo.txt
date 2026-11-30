@@ -1,9 +1,18 @@
-improve upon
 
-velocity intake
-integral term on turret
-more data points for predictive
+Minor code improvements
+- tune integral term on turret
+- try intake velocity pid
+- retune pedro with more data points for predictive for less overshoot. (also test baron's new tuning to make sure it works)
+- test heading lock / positional lock if useful (did have a bug previously)
+- test new drivetrain control
+- diagnosis and optimize looptimes
+- foresight sotm
+- april tag detection to know if hive is tipped
+- validate auto positions and goal targets in advantage scope
 
-fix holding
 
-foresight sotm
+- auto tuner for ftcodesim
+
+
+- import turret into advantage scope
+- use rpm instead of ticks per sec for v2
