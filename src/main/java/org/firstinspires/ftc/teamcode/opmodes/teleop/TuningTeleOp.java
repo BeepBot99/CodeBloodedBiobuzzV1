@@ -35,14 +35,14 @@ public class TuningTeleOp extends RobotOpMode {
             drivetrain.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, -gamepad1.right_stick_x);
 
             if (gamepad1.right_bumper) {
-                intake.lower.setPower(lowerIntakePower);
+                intake.lower.setTarget(lowerIntakePower);
             }
             else intake.lower.off();
 
             if (gamepad1.leftBumperWasPressed()) flywheel.toggle();
             flywheel.setTarget(flywheelTarget);
 
-            if (gamepad1.right_trigger_pressed) intake.upper.setPower(upperIntakePower);
+            if (gamepad1.right_trigger_pressed) intake.upper.setTarget(upperIntakePower);
             else intake.upper.off();
 
             if (gamepad1.left_trigger_pressed) corbicula.down();

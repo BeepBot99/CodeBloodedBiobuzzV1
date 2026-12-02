@@ -6,15 +6,15 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.TelemetryTable;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.control.VelocityController;
 import org.firstinspires.ftc.teamcode.util.Context;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
 @Config
 public class Flywheel {
-    public static double kP = 0.008;
-    public static double kV = 0.000328;
-    public static double kS = 0.064;
+    public static VelocityController.Coefficients pidCoefficients = new VelocityController.Coefficients(0.008, 0.000328, 0.064);
+    public final VelocityController velocityController = new VelocityController(() -> pidCoefficients);
 
     public static boolean logCurrent = false;
     private final DcMotorEx motor;
@@ -58,7 +58,8 @@ public class Flywheel {
                     break;
                 case VELOCITY:
                     double velocity = motor.getVelocity();
-                    double power = kP * (target - velocity) + kV * target + kS * Math.signum(target);
+                    double error = (target - velocity);
+                    double power = velocityController.calculate(target, error);
                     motor.setPower(power);
                     break;
             }
