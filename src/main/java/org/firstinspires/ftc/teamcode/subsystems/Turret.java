@@ -101,6 +101,10 @@ public final class Turret {
     public void toggle() {
         mode = mode == Mode.OFF ? Mode.POSITION : Mode.OFF;
     }
+
+    public void setEnabled(boolean enabled) {
+        mode = enabled ? Mode.POSITION : Mode.OFF;
+    }
     
     public Command periodic() {
         return infinite(() -> {
