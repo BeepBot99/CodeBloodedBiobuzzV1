@@ -33,7 +33,7 @@ public class CompetitionTeleOp extends RobotOpMode {
             if (gamepad1.right_bumper /*|| sensors.hasAllBalls()*/) intake.lower.off();
             else if (gamepad1.left_bumper) intake.lower.reverse();
             else intake.lower.on();
-
+            
             if (gamepad1.right_trigger_pressed) intake.upper.on();
             else if (gamepad1.left_bumper) intake.upper.reverse();
             else intake.upper.off();

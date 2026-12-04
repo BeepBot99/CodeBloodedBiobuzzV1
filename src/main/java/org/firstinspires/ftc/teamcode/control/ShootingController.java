@@ -10,8 +10,8 @@ import org.firstinspires.ftc.teamcode.util.Context;
 
 @Config("Shooting Controller")
 public final class ShootingController {
-    private static final Vector2D hivePositionRight = Vector2D.cartesian(57.7, 54.9);
-    private static final Vector2D hivePositionLeft = Vector2D.cartesian(57.7 + 1, 141.5 - 3 - 54.9);
+    public static final Vector2D hivePositionRight = Vector2D.cartesian(57.7, 54.9);
+    public static final Vector2D hivePositionLeft = Vector2D.cartesian(57.7 + 1, 141.5 - 3 - 54.9);
     private static final int SOTM_ITERATIONS = 10;
     public static double turningGain = 2.4;
     private final Context context;

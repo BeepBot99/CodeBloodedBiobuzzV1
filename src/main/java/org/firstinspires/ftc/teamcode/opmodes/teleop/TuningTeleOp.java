@@ -19,6 +19,9 @@ public class TuningTeleOp extends RobotOpMode {
     @Override
     public void init() {
         super.init();
+        drivetrain.headingLock.enabled = true;
+        drivetrain.xLock.enabled = true;
+        drivetrain.yLock.enabled = true;
     }
 
     @Override

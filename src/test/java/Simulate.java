@@ -1,5 +1,6 @@
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import dev.nextftc.telemetry.Telemetry;
+import org.codeblooded.ftcodesim.ascope.boundaries.MotionVector;
 import org.codeblooded.ftcodesim.hardware.devices.SimMotor;
 import org.codeblooded.ftcodesim.ascope.SeasonField;
 import org.codeblooded.ftcodesim.ascope.SourceType;
@@ -12,6 +13,7 @@ import org.codeblooded.ftcodesim.simulator.SimConfig;
 import org.codeblooded.ftcodesim.hardware.drivetrain.SimMecanumConfig;
 import org.codeblooded.ftcodesim.input.DefaultKeybinds;
 import org.codeblooded.ftcodesim.simulator.FTCodeSim;
+import org.firstinspires.ftc.teamcode.control.ShootingController;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.junit.Test;
 
@@ -72,10 +74,40 @@ public class Simulate {
         simConfig.field = SeasonField.BIOBUZZ;
         simConfig.autoConfigureAscope = true;
 
+
         RLOGTelemetry simBackend = new RLOGTelemetry();
         Telemetry.getRegistry().register(simBackend);
 
         FTCodeSim sim = new FTCodeSim(simConfig);
+
+
+        Thread loggingThread = new Thread(() -> {
+            double hiveHeight = 59.55;
+
+            while (sim.windowIsRunning()) {
+                new MotionVector(
+                        141.5-ShootingController.hivePositionLeft.x(),
+                        ShootingController.hivePositionLeft.y()
+                ).log3d("Hive/Left", hiveHeight);
+
+                new MotionVector(
+                        141.5-ShootingController.hivePositionRight.x(),
+                        ShootingController.hivePositionRight.y()
+                ).log3d("Hive/Right", hiveHeight);
+
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException e) {
+                    return;
+                }
+            }
+        });
+
+        loggingThread.setDaemon(true);
+        loggingThread.start();
+
+        sim.run();
+
         sim.run();
 
         simBackend.close();
