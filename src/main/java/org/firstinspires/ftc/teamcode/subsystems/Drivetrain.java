@@ -66,49 +66,13 @@ public class Drivetrain {
                 robotOutput.y(),
                 turn
         );
-//
-//    public void drive(double fieldY, double fieldX, double turn) {
-//        turn = scaleInput(turn, minTurnPower, joystickDeadZone, turnExponent);
-//
-//        double heading = follower.pose().heading();
-//
-//        Vector2D fieldInput = scaleTranslationInput(Vector2D.cartesian(fieldX, fieldY))
-//                .rotate(-relativeDriveOffsetRadians);
-//
-//        Vector2D unsnappedInput = fieldInput.rotate(-heading);
-//        Vector2D snappedInput = snapToAxis(unsnappedInput);
-//        Vector2D fieldTranslation = snappedInput.rotate(heading);
-//
-//        double x = xLock.getOutput(fieldTranslation.x(), follower.pose().x(), follower.velocity().vx);
-//        double y = yLock.getOutput(fieldTranslation.y(), follower.pose().y(), follower.velocity().vy);
-//        turn = headingLock.getOutput(turn, heading, follower.velocity().omega);
-//
-//        Vector2D robotTranslational = Vector2D.cartesian(y, -x)
-//                .rotate(-heading);
-//
-//        follower.manual(
-//                robotTranslational.x(),
-//                robotTranslational.y(),
-//                turn
-//        );
 
         manualDriveTable.log("Input/X", forward);
         manualDriveTable.log("Input/Y", lateral);
         manualDriveTable.log("Input/Turn", turn);
-        //manualDriveTable.log("Relative Heading (deg)", Math.toDegrees(relativeHeading));
         manualDriveTable.log("Scaled/X", fieldInput.x());
         manualDriveTable.log("Scaled/Y", fieldInput.y());
         manualDriveTable.log("Scaled/Turn", turn);
-//        manualDriveTable.log("Snap/Original Angle (deg)", Math.toDegrees(unsnappedInput.theta()));
-//        manualDriveTable.log("Snap/Snapped Angle (deg)", Math.toDegrees(snappedInput.theta()));
-//        manualDriveTable.log("Snap/X", fieldTranslation.x());
-//        manualDriveTable.log("Snap/Y", fieldTranslation.y());
-//        manualDriveTable.log("Output/Field/X", x);
-//        manualDriveTable.log("Output/Field/Y", y);
-//        manualDriveTable.log("Output/Robot/X", robotTranslational.x());
-//        manualDriveTable.log("Output/Robot/Y", robotTranslational.y());
-//        manualDriveTable.log("Output/Turn", turn);
-//        manualDriveTable.log("Output/Magnitude", robotTranslational.magnitude());
     }
 
     private static double scaleInput(double input, double minPower, double deadZone, double exponent) {
