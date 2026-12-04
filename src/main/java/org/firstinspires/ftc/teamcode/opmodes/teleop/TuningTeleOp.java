@@ -11,8 +11,8 @@ import org.firstinspires.ftc.teamcode.opmodes.RobotOpMode;
 @Config("Tuning")
 public class TuningTeleOp extends RobotOpMode {
     public static double flywheelTarget = 0;
-    public static double upperIntakePower = 0.5;
-    public static double lowerIntakePower = 1;
+    public static double upperIntakeSetpoint = 0.5;
+    public static double lowerIntakeSetpoint = 1;
     public static double turretDegrees = 0;
     public static boolean autoAim = true;
 
@@ -40,14 +40,14 @@ public class TuningTeleOp extends RobotOpMode {
         wrapLoop(() -> {
             drivetrain.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, -gamepad1.right_stick_x);
 
-            if (gamepad1.right_bumper || enableIntake) intake.lower.setPower(lowerIntakePower);
+            if (gamepad1.right_bumper || enableIntake) intake.lower.setTarget(lowerIntakeSetpoint);
             else intake.lower.off();
 
             if (gamepad1.leftBumperWasPressed()) enableFlywheel = !enableFlywheel;
             flywheel.setEnabled(enableFlywheel);
             flywheel.setTarget(flywheelTarget);
 
-            if (gamepad1.right_trigger_pressed || enableTransfer) intake.upper.setPower(upperIntakePower);
+            if (gamepad1.right_trigger_pressed || enableTransfer) intake.upper.setTarget(upperIntakeSetpoint);
             else intake.upper.off();
 
             if (gamepad1.left_trigger_pressed) corbicula.down();
