@@ -38,6 +38,10 @@ public class Flywheel {
         mode = mode == Mode.OFF ? Mode.VELOCITY : Mode.OFF;
     }
 
+    public void setEnabled(boolean enabled) {
+        mode = enabled ? Mode.VELOCITY : Mode.OFF;
+    }
+
     public double getTarget() {
         return target;
     }

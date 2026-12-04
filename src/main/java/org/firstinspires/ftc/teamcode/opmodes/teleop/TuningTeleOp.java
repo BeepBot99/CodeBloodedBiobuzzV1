@@ -16,6 +16,12 @@ public class TuningTeleOp extends RobotOpMode {
     public static double turretDegrees = 0;
     public static boolean autoAim = true;
 
+    public static boolean enableCorbicula = false;
+    public static boolean enableTransfer = false;
+    public static boolean enableIntake = false;
+    public static boolean enableFlywheel = false;
+    public static boolean enableTurret = false;
+
     @Override
     public void init() {
         super.init();
@@ -34,21 +40,21 @@ public class TuningTeleOp extends RobotOpMode {
         wrapLoop(() -> {
             drivetrain.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, -gamepad1.right_stick_x);
 
-            if (gamepad1.right_bumper) {
-                intake.lower.setPower(lowerIntakePower);
-            }
+            if (gamepad1.right_bumper || enableIntake) intake.lower.setPower(lowerIntakePower);
             else intake.lower.off();
 
-            if (gamepad1.leftBumperWasPressed()) flywheel.toggle();
+            if (gamepad1.leftBumperWasPressed()) enableFlywheel = !enableFlywheel;
+            flywheel.setEnabled(enableFlywheel);
             flywheel.setTarget(flywheelTarget);
 
-            if (gamepad1.right_trigger_pressed) intake.upper.setPower(upperIntakePower);
+            if (gamepad1.right_trigger_pressed || enableTransfer) intake.upper.setPower(upperIntakePower);
             else intake.upper.off();
 
             if (gamepad1.left_trigger_pressed) corbicula.down();
-            else corbicula.up();
+            else if (enableCorbicula) corbicula.up();
 
-            if (gamepad1.triangleWasPressed()) turret.toggle();
+            if (gamepad1.triangleWasPressed()) enableTurret = !enableTurret;
+            flywheel.setEnabled(enableTurret);
 
             if (autoAim) shootingController.aim(drivetrain.pose(), drivetrain.velocity());
             else turret.setTargetDegrees(turretDegrees - Math.toDegrees(drivetrain.pose().heading()));
