@@ -54,7 +54,7 @@ public class TuningTeleOp extends RobotOpMode {
             else if (enableCorbicula) corbicula.up();
 
             if (gamepad1.triangleWasPressed()) enableTurret = !enableTurret;
-            flywheel.setEnabled(enableTurret);
+            turret.setEnabled(enableTurret);
 
             if (autoAim) shootingController.aim(drivetrain.pose(), drivetrain.velocity());
             else turret.setTargetDegrees(turretDegrees - Math.toDegrees(drivetrain.pose().heading()));

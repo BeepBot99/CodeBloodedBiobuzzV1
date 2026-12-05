@@ -55,7 +55,7 @@ public class IntakeShaft {
     }
 
     public void off() {
-        target = 0;
+        setPower(0);
     }
 
     public void reverse() {

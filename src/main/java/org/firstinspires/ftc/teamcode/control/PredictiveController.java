@@ -12,6 +12,6 @@ public class PredictiveController {
     }
 
     public double getOutput(double error, double velocity) {
-        return kP * (error - velocity * kL - velocity * velocity * kQ);
+        return kP * (error - velocity * kL - velocity * Math.abs(velocity) * kQ);
     }
 }

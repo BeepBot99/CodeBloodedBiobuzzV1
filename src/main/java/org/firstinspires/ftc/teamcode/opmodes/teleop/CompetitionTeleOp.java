@@ -57,7 +57,7 @@ public class CompetitionTeleOp extends RobotOpMode {
     }
 
     private void relocalize(Pose pose) {
-        drivetrain.follower.setPose(pose);
+        drivetrain.setPose(pose);
         gamepad1.rumble(500);
         gamepad2.rumble(500);
     }
