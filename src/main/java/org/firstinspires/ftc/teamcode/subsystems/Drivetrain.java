@@ -19,70 +19,88 @@ import static com.pedropathing.ivy.commands.Commands.infinite;
 @Config
 public class Drivetrain {
     public static double snapAngle = 15;
-    public static double minTranslationalPower = 0.1;
+    public static double minTranslationalPower = 0.2;
     public static double joystickDeadZone = 0.05;
     public static double translationExponent = 1.5;
-    public static double minTurnPower = 0.1;
+    public static double minTurnPower = 0.1; // make two for each axis and volt comp them
     public static double turnExponent = 3;
-    public static double relativeDriveOffsetRadians = Math.PI / 2;
+    public static double relativeDriveOffsetRadians = 0;
 
     private static Pose transferPose = null;
     public final Follower follower;
     private final TelemetryTable table = Telemetry.table("Drivetrain");
     private final TelemetryTable manualDriveTable = table.table("ManualDrive");
 
-    public final LockController headingLock = new LockController(0.5, Constants.foresightConfig.headingBrakeCoefficients.get().x(), Constants.foresightConfig.headingBrakeCoefficients.get().y(), 0.05, 0.05, true);
-    public final LockController xLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(0, 0), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(0, 0), 0.05, 0.05, false);
-    public final LockController yLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(1, 1), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(1, 1), 0.05, 0.05, false);
+    public final LockController headingLock = new LockController(0.7, Constants.foresightConfig.headingBrakeCoefficients.get().x(), Constants.foresightConfig.headingBrakeCoefficients.get().y(), 0.1, 0.05, true);
+    public final LockController xLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(0, 0), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(0, 0), 0.1, 0.05, false);
+    public final LockController yLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(1, 1), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(1, 1), 0.1, 0.05, false);
 
     public Drivetrain(Context context) {
         follower = Constants.create(context.hardwareMap);
         if (transferPose != null) follower.setPose(transferPose);
     }
 
+    public void setPose(Pose pose) {
+        follower.setPose(pose);
+        follower.update();
+        headingLock.reset();
+        xLock.reset();
+        yLock.reset();
+    }
+
     public static void setTransferPose(Pose pose) {
         transferPose = pose;
     }
 
-    public void drive(double y, double x, double turn) {
-        turn = scaleInput(turn, minTurnPower, joystickDeadZone, turnExponent);
+    public void drive(double forward, double lateral, double turn) {
+        double heading = follower.pose().heading();
 
-        double relativeHeading = follower.pose().heading() + relativeDriveOffsetRadians;
-
-        Vector2D fieldInput = scaleTranslationInput(Vector2D.cartesian(x, y));
-        Vector2D unsnappedInput = fieldInput.rotate(-relativeHeading);
-        Vector2D snappedInput = snapToAxis(unsnappedInput);
-        Vector2D fieldTranslation = snappedInput.rotate(relativeHeading);
-
-        x = xLock.getOutput(fieldTranslation.x(), follower.pose().x(), follower.velocity().vx);
-        y = yLock.getOutput(fieldTranslation.y(), follower.pose().y(), follower.velocity().vy);
-        turn = headingLock.getOutput(turn, follower.pose().heading(), follower.velocity().omega);
-
-        Vector2D robotTranslational = Vector2D.cartesian(x, y).rotate(-relativeHeading);
-
-        follower.manual(
-                robotTranslational.x(),
-                robotTranslational.y(),
-                turn
+        double scaledTurn = scaleInput(
+                turn, minTurnPower, joystickDeadZone, turnExponent
         );
 
-        manualDriveTable.log("Input/X", x);
-        manualDriveTable.log("Input/Y", y);
+        Vector2D scaledInput = scaleTranslationInput(
+                Vector2D.cartesian(forward, -lateral)
+        );
+
+        Vector2D robotInput = scaledInput.rotate(
+                -heading - relativeDriveOffsetRadians
+        );
+
+        Vector2D snappedInput = snapToAxis(robotInput);
+        Vector2D fieldInput = snappedInput.rotate(heading);
+
+        double fieldX = xLock.getOutput(
+                fieldInput.x(), follower.pose().x(), follower.velocity().vx
+        );
+
+        double fieldY = yLock.getOutput(
+                fieldInput.y(), follower.pose().y(), follower.velocity().vy
+        );
+
+        double turnOutput = headingLock.getOutput(
+                scaledTurn, heading, follower.velocity().omega
+        );
+
+        Vector2D robotOutput = Vector2D.cartesian(fieldX, fieldY)
+                .rotate(-heading);
+
+        follower.manual(robotOutput.x(), robotOutput.y(), turnOutput);
+
+        manualDriveTable.log("Input/X", forward);
+        manualDriveTable.log("Input/Y", -lateral);
         manualDriveTable.log("Input/Turn", turn);
-        manualDriveTable.log("Relative Heading (deg)", Math.toDegrees(relativeHeading));
-        manualDriveTable.log("Scaled/X", fieldInput.x());
-        manualDriveTable.log("Scaled/Y", fieldInput.y());
-        manualDriveTable.log("Scaled/Turn", turn);
-        manualDriveTable.log("Snap/Original Angle (deg)", Math.toDegrees(unsnappedInput.theta()));
-        manualDriveTable.log("Snap/Snapped Angle (deg)", Math.toDegrees(snappedInput.theta()));
-        manualDriveTable.log("Snap/X", fieldTranslation.x());
-        manualDriveTable.log("Snap/Y", fieldTranslation.y());
-        manualDriveTable.log("Output/Field/X", x);
-        manualDriveTable.log("Output/Field/Y", y);
-        manualDriveTable.log("Output/Robot/X", robotTranslational.x());
-        manualDriveTable.log("Output/Robot/Y", robotTranslational.y());
-        manualDriveTable.log("Output/Turn", turn);
-        manualDriveTable.log("Output/Magnitude", robotTranslational.magnitude());
+
+        manualDriveTable.log("Scaled/X", scaledInput.x());
+        manualDriveTable.log("Scaled/Y", scaledInput.y());
+        manualDriveTable.log("Scaled/Turn", scaledTurn);
+
+        manualDriveTable.log("Output/Field/X", fieldX);
+        manualDriveTable.log("Output/Field/Y", fieldY);
+
+        manualDriveTable.log("Output/Robot/X", robotOutput.x());
+        manualDriveTable.log("Output/Robot/Y", robotOutput.y());
+        manualDriveTable.log("Output/Turn", turnOutput);
     }
 
     private static double scaleInput(double input, double minPower, double deadZone, double exponent) {

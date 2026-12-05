@@ -120,7 +120,6 @@ public final class Turret {
                     break;
             }
 
-            transferAngle = current;
 
             table.log("Angle", current);
             table.log("Target", targetDegrees);
@@ -131,6 +130,8 @@ public final class Turret {
             table.log("Mode", mode);
 
             if (logCurrent) table.log("CurrentAMPS", motor.getCurrent(CurrentUnit.AMPS));
+
+            transferAngle = current;
         });
     }
 

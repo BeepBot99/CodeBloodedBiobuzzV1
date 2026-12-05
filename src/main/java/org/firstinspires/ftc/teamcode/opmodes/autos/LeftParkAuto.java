@@ -26,7 +26,7 @@ public class LeftParkAuto extends RobotOpMode {
 
     @Override
     public void start() {
-        drivetrain.follower.setPose(start);
+        drivetrain.setPose(start);
         schedule(
                 sequential(
                         follow(drivetrain.follower, line(start, park).constant(3 * Math.PI / 2))

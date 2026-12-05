@@ -71,8 +71,7 @@ public class Right2TipAuto extends RobotOpMode {
 
     @Override
     public void start() {
-        drivetrain.follower.setPose(start);
-        drivetrain.follower.update();
+        drivetrain.setPose(start);
         schedule(
                 sequential(
                         say("i am start"),

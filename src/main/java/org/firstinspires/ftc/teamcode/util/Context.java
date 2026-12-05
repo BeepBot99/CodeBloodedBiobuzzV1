@@ -3,10 +3,7 @@ package org.firstinspires.ftc.teamcode.util;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.hardware.*;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import dev.frozenmilk.dairy.cachinghardware.CachingDcMotorEx;
 import dev.frozenmilk.dairy.cachinghardware.CachingServo;
@@ -33,6 +30,10 @@ public final class Context implements AutoCloseable {
 
     public Servo servo(String name) {
         return new CachingServo(hardwareMap.get(Servo.class, name));
+    }
+
+    public ServoImplEx servoEx(String name) {
+        return hardwareMap.get(ServoImplEx.class, name);
     }
 
     public DcMotorEx motor(String name) {
