@@ -108,8 +108,6 @@ public class Simulate {
 
         sim.run();
 
-        sim.run();
-
         simBackend.close();
     }
 }

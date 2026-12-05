@@ -28,6 +28,7 @@ public class LockController {
      */
     public double getOutput(double input, double current, double velocity) {
         if (!enabled) {
+            reset();
             return input;
         }
 

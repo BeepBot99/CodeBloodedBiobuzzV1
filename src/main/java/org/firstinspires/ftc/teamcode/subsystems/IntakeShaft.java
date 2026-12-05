@@ -38,10 +38,6 @@ public class IntakeShaft {
         this.mode = mode;
     }
 
-    public void setTarget(double target) {
-        this.target = target;
-    }
-
     public void setVelocity(double velocity) {
         set(Mode.VELOCITY, velocity);
     }

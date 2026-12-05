@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.ftc.FtcTelemetry;
 import org.firstinspires.ftc.teamcode.opmodes.RobotOpMode;
+import org.firstinspires.ftc.teamcode.subsystems.IntakeShaft;
 
 
 @TeleOp(name = "Tuning TeleOp", group = "Tuning")
@@ -13,6 +14,8 @@ public class TuningTeleOp extends RobotOpMode {
     public static double flywheelTarget = 0;
     public static double upperIntakeSetpoint = 0.5;
     public static double lowerIntakeSetpoint = 1;
+    public static boolean lowerIntakeVelocityMode = false;
+    public static boolean upperIntakeVelocityMode = false;
     public static double turretDegrees = 0;
     public static boolean autoAim = true;
 
@@ -40,14 +43,14 @@ public class TuningTeleOp extends RobotOpMode {
         wrapLoop(() -> {
             drivetrain.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, -gamepad1.right_stick_x);
 
-            if (gamepad1.right_bumper || enableIntake) intake.lower.setTarget(lowerIntakeSetpoint);
+            if (gamepad1.right_bumper || enableIntake) intake.lower.set(lowerIntakeVelocityMode ? IntakeShaft.Mode.VELOCITY : IntakeShaft.Mode.POWER, lowerIntakeSetpoint);
             else intake.lower.off();
 
             if (gamepad1.leftBumperWasPressed()) enableFlywheel = !enableFlywheel;
             flywheel.setEnabled(enableFlywheel);
             flywheel.setTarget(flywheelTarget);
 
-            if (gamepad1.right_trigger_pressed || enableTransfer) intake.upper.setTarget(upperIntakeSetpoint);
+            if (gamepad1.right_trigger_pressed || enableTransfer) intake.upper.set(upperIntakeVelocityMode ? IntakeShaft.Mode.VELOCITY : IntakeShaft.Mode.POWER, upperIntakeSetpoint);
             else intake.upper.off();
 
             if (gamepad1.left_trigger_pressed) corbicula.down();
