@@ -5,7 +5,7 @@ public class LockController {
     private boolean decelerating = true;
     public double lockingInputThreshold;
     public double maximumLockingVelocity;
-    public boolean enabled = false;
+    public boolean enabled = true;
 
     private final boolean hasAngularError;
     private final PredictiveController predictiveController;

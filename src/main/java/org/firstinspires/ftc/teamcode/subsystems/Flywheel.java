@@ -13,8 +13,10 @@ import static com.pedropathing.ivy.commands.Commands.infinite;
 
 @Config
 public class Flywheel {
-    public static VelocityController.Coefficients pidCoefficients = new VelocityController.Coefficients(0.008, 0.000328, 0.064);
+    public static VelocityController.Coefficients pidCoefficients = new VelocityController.Coefficients(0.003, 0.00037, 0.08);
     public final VelocityController velocityController = new VelocityController(() -> pidCoefficients);
+
+    public static double fullPowerTicksThreshold = 70;
 
     public static boolean logCurrent = false;
     private final DcMotorEx motor;
@@ -63,7 +65,13 @@ public class Flywheel {
                 case VELOCITY:
                     double velocity = motor.getVelocity();
                     double error = (target - velocity);
-                    double power = velocityController.calculate(target, error);
+                    double power;
+                    if (Math.abs(error) > fullPowerTicksThreshold) {
+                        power = target > velocity ? 1 : 0;
+                    }
+                    else {
+                        power = velocityController.calculate(target, error);
+                    }
                     motor.setPower(power);
                     break;
             }

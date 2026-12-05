@@ -18,8 +18,8 @@ public class TuningTeleOp extends RobotOpMode {
     public static boolean upperIntakeVelocityMode = false;
     public static double turretDegrees = 0;
     public static boolean autoAim = true;
-
-    public static boolean enableCorbicula = false;
+    public static boolean enableCorbicula = true;
+    public static boolean corbiculaDown = false;
     public static boolean enableTransfer = false;
     public static boolean enableIntake = false;
     public static boolean enableFlywheel = false;
@@ -53,8 +53,9 @@ public class TuningTeleOp extends RobotOpMode {
             if (gamepad1.right_trigger_pressed || enableTransfer) intake.upper.set(upperIntakeVelocityMode ? IntakeShaft.Mode.VELOCITY : IntakeShaft.Mode.POWER, upperIntakeSetpoint);
             else intake.upper.off();
 
-            if (gamepad1.left_trigger_pressed) corbicula.down();
+            if (gamepad1.left_trigger_pressed || (enableCorbicula && corbiculaDown)) corbicula.down();
             else if (enableCorbicula) corbicula.up();
+            else corbicula.off();
 
             if (gamepad1.triangleWasPressed()) enableTurret = !enableTurret;
             turret.setEnabled(enableTurret);

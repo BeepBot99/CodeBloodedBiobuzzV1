@@ -19,10 +19,10 @@ import static com.pedropathing.ivy.commands.Commands.infinite;
 @Config
 public class Drivetrain {
     public static double snapAngle = 15;
-    public static double minTranslationalPower = 0.1;
+    public static double minTranslationalPower = 0.2;
     public static double joystickDeadZone = 0.05;
     public static double translationExponent = 1.5;
-    public static double minTurnPower = 0.1;
+    public static double minTurnPower = 0.1; // make two for each axis and volt comp them
     public static double turnExponent = 3;
     public static double relativeDriveOffsetRadians = 0;
 
@@ -31,9 +31,9 @@ public class Drivetrain {
     private final TelemetryTable table = Telemetry.table("Drivetrain");
     private final TelemetryTable manualDriveTable = table.table("ManualDrive");
 
-    public final LockController headingLock = new LockController(1.5, Constants.foresightConfig.headingBrakeCoefficients.get().x(), Constants.foresightConfig.headingBrakeCoefficients.get().y(), 0.05, 0.05, true);
-    public final LockController xLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(0, 0), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(0, 0), 0.05, 0.05, false);
-    public final LockController yLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(1, 1), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(1, 1), 0.05, 0.05, false);
+    public final LockController headingLock = new LockController(0.7, Constants.foresightConfig.headingBrakeCoefficients.get().x(), Constants.foresightConfig.headingBrakeCoefficients.get().y(), 0.1, 0.05, true);
+    public final LockController xLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(0, 0), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(0, 0), 0.1, 0.05, false);
+    public final LockController yLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(1, 1), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(1, 1), 0.1, 0.05, false);
 
     public Drivetrain(Context context) {
         follower = Constants.create(context.hardwareMap);

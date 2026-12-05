@@ -12,10 +12,10 @@ import static com.pedropathing.ivy.commands.Commands.*;
 @Config
 public final class Intake {
     public static boolean logCurrent = false;
-    public static VelocityController.Coefficients lowerControlCoefficients = new VelocityController.Coefficients(0,0,0);
+    public static VelocityController.Coefficients lowerControlCoefficients = new VelocityController.Coefficients(0.005,0.0042,0.9);
     public static VelocityController.Coefficients upperControlCoefficients = new VelocityController.Coefficients(0, 0,0);
     public static double shootMs = 2000;
-
+    
     public final IntakeShaft lower;
     public final IntakeShaft upper;
     private final TelemetryTable table = Telemetry.table("Intake");
