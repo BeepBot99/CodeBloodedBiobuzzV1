@@ -26,15 +26,15 @@ public class LockController {
      * @param current current position
      * @param velocity current velocity
      */
-    public double getOutput(double input, double current, double velocity) {
+    public double getOutput(double input, double scaledInput, double current, double velocity) {
         if (!enabled) {
             reset();
-            return input;
+            return scaledInput;
         }
 
         if (Math.abs(input) > lockingInputThreshold) {
             decelerating = true;
-            return input;
+            return scaledInput;
         } else if (Math.abs(velocity) < maximumLockingVelocity && decelerating) {
             lockedTarget = current;
             decelerating = false;

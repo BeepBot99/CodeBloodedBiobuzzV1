@@ -8,6 +8,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.math.Vector2D;
 import com.pedropathing.math.Velocity;
 import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.TelemetryTable;
 import org.firstinspires.ftc.teamcode.control.LockController;
@@ -19,15 +20,17 @@ import static com.pedropathing.ivy.commands.Commands.infinite;
 @Config
 public class Drivetrain {
     public static double snapAngle = 15;
-    public static double minTranslationalPower = 0.2;
+    public static double minForwardVoltage = 1.3;
+    public static double minLateralVoltage = 3.0;
+    public static double minTurnVoltage = 1.3;
     public static double joystickDeadZone = 0.05;
     public static double translationExponent = 1.5;
-    public static double minTurnPower = 0.1; // make two for each axis and volt comp them
     public static double turnExponent = 3;
     public static double relativeDriveOffsetRadians = 0;
 
     private static Pose transferPose = null;
     public final Follower follower;
+    private final VoltageSensor voltageSensor;
     private final TelemetryTable table = Telemetry.table("Drivetrain");
     private final TelemetryTable manualDriveTable = table.table("ManualDrive");
 
@@ -38,6 +41,7 @@ public class Drivetrain {
     public Drivetrain(Context context) {
         follower = Constants.create(context.hardwareMap);
         if (transferPose != null) follower.setPose(transferPose);
+        voltageSensor = context.voltageSensor;
     }
 
     public void setPose(Pose pose) {
@@ -54,32 +58,44 @@ public class Drivetrain {
 
     public void drive(double forward, double lateral, double turn) {
         double heading = follower.pose().heading();
+        double voltage = voltageSensor.getVoltage();
 
-        double scaledTurn = scaleInput(
-                turn, minTurnPower, joystickDeadZone, turnExponent
-        );
-
-        Vector2D scaledInput = scaleTranslationInput(
-                Vector2D.cartesian(forward, -lateral)
-        );
-
-        Vector2D robotInput = scaledInput.rotate(
-                -heading - relativeDriveOffsetRadians
-        );
+        Vector2D robotInput = Vector2D.cartesian(forward, -lateral)
+                .rotate(-heading - relativeDriveOffsetRadians);
 
         Vector2D snappedInput = snapToAxis(robotInput);
+
+        Vector2D scaledInput = scaleTranslationInput(snappedInput);
+
         Vector2D fieldInput = snappedInput.rotate(heading);
+        Vector2D scaledFieldInput = scaledInput.rotate(heading);
+
+        double scaledTurn = scaleInput(
+                turn,
+                minTurnVoltage / voltage,
+                joystickDeadZone,
+                turnExponent
+        );
 
         double fieldX = xLock.getOutput(
-                fieldInput.x(), follower.pose().x(), follower.velocity().vx
+                fieldInput.x(),
+                scaledFieldInput.x(),
+                follower.pose().x(),
+                follower.velocity().vx
         );
 
         double fieldY = yLock.getOutput(
-                fieldInput.y(), follower.pose().y(), follower.velocity().vy
+                fieldInput.y(),
+                scaledFieldInput.y(),
+                follower.pose().y(),
+                follower.velocity().vy
         );
 
         double turnOutput = headingLock.getOutput(
-                scaledTurn, heading, follower.velocity().omega
+                turn,
+                scaledTurn,
+                heading,
+                follower.velocity().omega
         );
 
         Vector2D robotOutput = Vector2D.cartesian(fieldX, fieldY)
@@ -122,17 +138,21 @@ public class Drivetrain {
             return Vector2D.cartesian(0, 0);
         }
 
+        double angle = input.theta();
+
+        double minVoltage = Math.hypot(
+                minForwardVoltage * Math.cos(angle),
+                minLateralVoltage * Math.sin(angle)
+        );
+
         double scaledMagnitude = scaleInput(
                 Math.min(magnitude, 1),
-                minTranslationalPower,
+                minVoltage / voltageSensor.getVoltage(),
                 joystickDeadZone,
                 translationExponent
         );
 
-        return Vector2D.polar(
-                scaledMagnitude,
-                input.theta()
-        );
+        return Vector2D.polar(scaledMagnitude, angle);
     }
 
     private Vector2D snapToAxis(Vector2D vector) {
