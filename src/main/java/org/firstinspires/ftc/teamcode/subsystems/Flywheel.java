@@ -5,6 +5,7 @@ import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.TelemetryTable;
+import dev.nullftc.profiler.Profiler;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.util.Context;
 
@@ -15,6 +16,7 @@ public class Flywheel {
     public static double kP = 0.008;
     public static double kV = 0.000328;
     public static double kS = 0.064;
+    private final Profiler profiler;
 
     public static boolean logCurrent = false;
     private final DcMotorEx motor;
@@ -24,6 +26,7 @@ public class Flywheel {
 
     public Flywheel(Context context) {
         motor = context.motor("flywheel");
+        profiler = context.profiler;
     }
 
     public void off() {
@@ -52,6 +55,7 @@ public class Flywheel {
 
     public Command periodic() {
         return infinite(() -> {
+            profiler.start("Flywheel");
             switch (mode) {
                 case OFF:
                     motor.setPower(0);
@@ -71,6 +75,7 @@ public class Flywheel {
             if (logCurrent) {
                 table.log("Current", motor.getCurrent(CurrentUnit.AMPS));
             }
+            profiler.end("Flywheel");
         });
     }
 

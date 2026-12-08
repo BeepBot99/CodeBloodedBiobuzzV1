@@ -10,6 +10,7 @@ import com.pedropathing.math.Velocity;
 import com.pedropathing.paths.Path;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.TelemetryTable;
+import dev.nullftc.profiler.Profiler;
 import org.firstinspires.ftc.teamcode.control.LockController;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.Context;
@@ -28,20 +29,33 @@ public class Drivetrain {
 
     private static Pose transferPose = null;
     public final Follower follower;
-    private final TelemetryTable table = Telemetry.table("Drivetrain");
-    private final TelemetryTable manualDriveTable = table.table("ManualDrive");
-
     public final LockController headingLock = new LockController(0.5, Constants.foresightConfig.headingBrakeCoefficients.get().x(), Constants.foresightConfig.headingBrakeCoefficients.get().y(), 0.05, 0.05, true);
     public final LockController xLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(0, 0), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(0, 0), 0.05, 0.05, false);
     public final LockController yLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(1, 1), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(1, 1), 0.05, 0.05, false);
+    private final TelemetryTable table = Telemetry.table("Drivetrain");
+    private final TelemetryTable manualDriveTable = table.table("ManualDrive");
+    private final Profiler profiler;
 
     public Drivetrain(Context context) {
         follower = Constants.create(context.hardwareMap);
         if (transferPose != null) follower.setPose(transferPose);
+        profiler = context.profiler;
     }
 
     public static void setTransferPose(Pose pose) {
         transferPose = pose;
+    }
+
+    private static double scaleInput(double input, double minPower, double deadZone, double exponent) {
+        if (Math.abs(input) <= deadZone) {
+            return 0;
+        }
+
+        double normalizedInput = (Math.abs(input) - deadZone) / (1 - deadZone);
+
+        return Math.signum(input) * (
+                minPower + (1 - minPower) * Math.pow(normalizedInput, exponent)
+        );
     }
 
     public void drive(double y, double x, double turn) {
@@ -83,18 +97,6 @@ public class Drivetrain {
         manualDriveTable.log("Output/Robot/Y", robotTranslational.y());
         manualDriveTable.log("Output/Turn", turn);
         manualDriveTable.log("Output/Magnitude", robotTranslational.magnitude());
-    }
-
-    private static double scaleInput(double input, double minPower, double deadZone, double exponent) {
-        if (Math.abs(input) <= deadZone) {
-            return 0;
-        }
-
-        double normalizedInput = (Math.abs(input) - deadZone) / (1 - deadZone);
-
-        return Math.signum(input) * (
-                minPower + (1 - minPower) * Math.pow(normalizedInput, exponent)
-        );
     }
 
     private Vector2D scaleTranslationInput(Vector2D input) {
@@ -142,7 +144,10 @@ public class Drivetrain {
 
     public Command periodic() {
         return infinite(() -> {
+            profiler.start("Drivetrain Periodic");
+            profiler.start("Follower Update");
             follower.update();
+            profiler.end("Follower Update");
             transferPose = pose();
 
             table.log("X Lock", xLock.getLockedTarget());
@@ -154,6 +159,7 @@ public class Drivetrain {
             table.log("Pose heading (deg)", Math.toDegrees(follower.pose().heading()));
             table.log("Velocity", follower.velocity());
             table.log("Speed", follower.velocity().linSpeed());
+            profiler.end("Drivetrain Periodic");
         });
     }
 }

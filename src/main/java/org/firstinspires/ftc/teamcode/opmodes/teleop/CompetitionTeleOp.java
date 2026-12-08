@@ -26,10 +26,15 @@ public class CompetitionTeleOp extends RobotOpMode {
     @Override
     public void loop() {
         wrapLoop(() -> {
+            profiler.start("Drive");
             drivetrain.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, -gamepad1.right_stick_x);
+            profiler.end("Drive");
 
+            profiler.start("Shooting Controller");
             shootingController.prepareForLocation(drivetrain.pose(), drivetrain.follower.velocity());
+            profiler.end("Shooting Controller");
 
+            profiler.start("Gamepads");
             if (gamepad1.right_bumper /*|| sensors.hasAllBalls()*/) intake.lower.off();
             else if (gamepad1.left_bumper) intake.lower.reverse();
             else intake.lower.on();
@@ -53,6 +58,7 @@ public class CompetitionTeleOp extends RobotOpMode {
             if (gamepad2.triangleWasPressed()) {
                 relocalize(new Pose(39.25, 79.2, 0));
             }
+            profiler.end("Gamepads");
         });
     }
 

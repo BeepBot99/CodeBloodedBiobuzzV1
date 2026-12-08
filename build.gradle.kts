@@ -25,6 +25,7 @@ dependencies {
         exclude(group = "org.slf4j")
     }
     implementation("dev.nextftc.v2:telemetry-ftc:0.4.0")
+    implementation("com.davisluxenberg:Profiler:1.0.0")
 
     testImplementation("org.codeblooded.ftcodesim:ftcodesim:0.3.1-beta")
     testImplementation("junit:junit:4.13.2")

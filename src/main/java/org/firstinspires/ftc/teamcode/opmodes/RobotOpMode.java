@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.ftc.FtcTelemetry;
+import dev.nullftc.profiler.Profiler;
 import org.firstinspires.ftc.teamcode.control.ShootingController;
 import org.firstinspires.ftc.teamcode.subsystems.*;
 import org.firstinspires.ftc.teamcode.util.Context;
@@ -25,11 +26,14 @@ public abstract class RobotOpMode extends OpMode {
     protected Turret turret;
     protected ShootingController shootingController;
     private List<LynxModule> hubs;
+    protected Profiler profiler;
 
     @Override
     public void init() {
         Scheduler.reset();
         context = new Context(this, loopTimer);
+        profiler = context.profiler;
+        profiler.start("Init");
 
         drivetrain = new Drivetrain(context);
         intake = new Intake(context);
@@ -50,6 +54,7 @@ public abstract class RobotOpMode extends OpMode {
 
         hubs = hardwareMap.getAll(LynxModule.class);
         hubs.forEach(hub -> hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL));
+        profiler.end("Init");
     }
 
     @Override
@@ -62,14 +67,24 @@ public abstract class RobotOpMode extends OpMode {
     }
 
     protected final void wrapLoop(Runnable runnable) {
+        profiler.start("Loop");
+        profiler.start("Pre Loop");
         Telemetry.log("Robot/Loop/Time (ms)", loopTimer.milliseconds());
         loopTimer.reset();
         hubs.forEach(LynxModule::clearBulkCache);
+        profiler.end("Pre loop");
 
+        profiler.start("Main Loop");
         runnable.run();
+        profiler.end("Main Loop");
 
+        profiler.start("Scheduler Run");
         Scheduler.execute();
+        profiler.end("Scheduler Run");
+        profiler.start("Telemetry Update");
         FtcTelemetry.update();
+        profiler.end("Telemetry Update");
+        profiler.end("Loop");
     }
 
     @Override

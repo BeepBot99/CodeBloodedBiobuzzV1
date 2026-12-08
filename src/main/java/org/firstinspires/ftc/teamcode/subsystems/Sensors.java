@@ -5,6 +5,7 @@ import com.pedropathing.ivy.Command;
 import com.qualcomm.hardware.rev.RevTouchSensor;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.TelemetryTable;
+import dev.nullftc.profiler.Profiler;
 import org.firstinspires.ftc.teamcode.util.Context;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
@@ -19,8 +20,10 @@ public class Sensors {
     private final RevTouchSensor pollenSensor3;
     private long lastSeen4 = 0L;
     public static int hasAllDelayMs = 100;
+    private final Profiler profiler;
 
     public Sensors(Context context) {
+        profiler = context.profiler;
         pollenSensor1 = context.hardwareMap.get(RevTouchSensor.class, "pollenSensor1");
         pollenSensor4 = context.hardwareMap.get(RevTouchSensor.class, "pollenSensor4");
         pollenSensor2 = context.hardwareMap.get(RevTouchSensor.class, "pollenSensor2");
@@ -29,12 +32,14 @@ public class Sensors {
 
     public Command periodic() {
         return infinite(() -> {
+            profiler.start("Sensors");
             lastSeen4 = ballCount() == 4 ? System.nanoTime() : 0;
 
             table.log("Transfer/1/Active", hasBall1());
             table.log("Transfer/4/Active", hasBall2());
             table.log("Transfer/2/Active", hasBall3());
             table.log("Transfer/3/Active", hasBall4());
+            profiler.end("Sensors");
         });
     }
 

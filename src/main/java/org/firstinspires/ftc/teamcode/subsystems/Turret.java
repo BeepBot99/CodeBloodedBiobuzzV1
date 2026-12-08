@@ -6,6 +6,7 @@ import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.TelemetryTable;
+import dev.nullftc.profiler.Profiler;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.util.Context;
 
@@ -23,6 +24,7 @@ public final class Turret {
     public static boolean logCurrent = false;
 
     private static double transferAngle = 0;
+    private final Profiler profiler;
 
     private final Controller controller = Controller.proportional(() -> kP)
             .plus(Controller.derivative(() -> kD))
@@ -37,6 +39,7 @@ public final class Turret {
 
     public Turret(Context context) {
         this.context = context;
+        this.profiler = context.profiler;
         motor = context.motor("turret");
 
         usePreviousStartingAngle();
@@ -104,6 +107,7 @@ public final class Turret {
     
     public Command periodic() {
         return infinite(() -> {
+            profiler.start("Turret");
             double current = getAngleDegrees();
             double error = targetDegrees - current;
 
@@ -127,6 +131,7 @@ public final class Turret {
             table.log("Mode", mode);
 
             if (logCurrent) table.log("CurrentAMPS", motor.getCurrent(CurrentUnit.AMPS));
+            profiler.end("Turret");
         });
     }
 

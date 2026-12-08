@@ -5,6 +5,7 @@ import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.Servo;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.TelemetryTable;
+import dev.nullftc.profiler.Profiler;
 import org.firstinspires.ftc.teamcode.util.Context;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
@@ -17,9 +18,11 @@ public class Corbicula {
     private final Servo servo;
     private final TelemetryTable table = Telemetry.table("Corbicula");
     private Mode mode = Mode.UP;
+    private final Profiler profiler;
 
     public Corbicula(Context context) {
         this.servo = context.servo("corbicula");
+        this.profiler = context.profiler;
     }
 
     public void down() {
@@ -32,6 +35,7 @@ public class Corbicula {
 
     public Command periodic() {
         return infinite(() -> {
+            profiler.start("Corbicula");
             switch (mode) {
                 case UP:
                     servo.setPosition(upPosition);
@@ -43,6 +47,7 @@ public class Corbicula {
 
             table.log("Position", servo.getPosition());
             table.log("Mode", mode);
+            profiler.end("Corbicula");
         });
     }
 
