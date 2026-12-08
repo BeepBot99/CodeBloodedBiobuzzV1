@@ -34,14 +34,16 @@ public class Drivetrain {
     private final TelemetryTable table = Telemetry.table("Drivetrain");
     private final TelemetryTable manualDriveTable = table.table("ManualDrive");
 
-    public final LockController headingLock = new LockController(0.7, Constants.foresightConfig.headingBrakeCoefficients.get().x(), Constants.foresightConfig.headingBrakeCoefficients.get().y(), 0.1, 0.05, true);
-    public final LockController xLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(0, 0), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(0, 0), 0.1, 0.05, false);
-    public final LockController yLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(1, 1), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(1, 1), 0.1, 0.05, false);
+    private static final LockController headingLock = new LockController(0.7, Constants.foresightConfig.headingBrakeCoefficients.get().x(), Constants.foresightConfig.headingBrakeCoefficients.get().y(), 0.1, 0.05, true);
+    private static final LockController xLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(0, 0), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(0, 0), 0.1, 0.05, false);
+    private static final LockController yLock = new LockController(0.2, Constants.foresightConfig.linearBrakeCoefficients.get().get(1, 1), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(1, 1), 0.1, 0.05, false);
 
     public Drivetrain(Context context) {
         follower = Constants.create(context.hardwareMap);
         if (transferPose != null) follower.setPose(transferPose);
         voltageSensor = context.voltageSensor;
+        xLock.enabled = false;
+        yLock.enabled = false;
     }
 
     public void setPose(Pose pose) {

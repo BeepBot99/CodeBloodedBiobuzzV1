@@ -69,6 +69,7 @@ public class IntakeShaft {
         switch (mode) {
             case POWER:
                 output = target;
+                velocityController.reset();
                 break;
 
             case VELOCITY:

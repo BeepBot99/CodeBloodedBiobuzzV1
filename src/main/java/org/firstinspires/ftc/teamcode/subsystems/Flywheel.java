@@ -61,6 +61,7 @@ public class Flywheel {
             switch (mode) {
                 case OFF:
                     motor.setPower(0);
+                    velocityController.reset();
                     break;
                 case VELOCITY:
                     double velocity = motor.getVelocity();

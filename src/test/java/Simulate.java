@@ -52,15 +52,17 @@ public class Simulate {
         simHardwareMap.register("pinpoint", new SimPinpoint(drivetrain));
         simHardwareMap.register("lowerIntake", simHardwareMap.motor(2000));
         simHardwareMap.register("upperIntake", simHardwareMap.motor(2000));
-        simHardwareMap.register("flywheel", simHardwareMap.motor(4000));
+
+        SimMotor flywheel = simHardwareMap.motor(8000);
+        flywheel.setLoad(10);
+        simHardwareMap.register("flywheel", flywheel);
 
         SimMotor turret = simHardwareMap.motor(50, 8192 / (38.0 / 120.0));
         turret.setDirection(DcMotorSimple.Direction.REVERSE);
         turret.setEncoderFollowsDirection(false);
         turret.setLoad(1);
         simHardwareMap.register("turret", turret);
-        simHardwareMap.register("blocker", new SimServo());
-        simHardwareMap.register("corbicula", new SimServo());
+        simHardwareMap.register("corbicula", new ServoEx());
         simHardwareMap.register("pollenSensor1", new SimTouchSensor());
         simHardwareMap.register("pollenSensor2", new SimTouchSensor());
         simHardwareMap.register("pollenSensor3", new SimTouchSensor());
@@ -105,6 +107,23 @@ public class Simulate {
 
         loggingThread.setDaemon(true);
         loggingThread.start();
+
+        Thread loggingThread2 = new Thread(() -> {
+
+            while (sim.windowIsRunning()) {
+                try {
+                    Thread.sleep(15000);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+
+                System.out.println("TELEPORTED");
+                drivetrain.setPosition(new MotionVector(72,72,0));
+            }
+        });
+
+        loggingThread2.setDaemon(true);
+        loggingThread2.start();
 
         sim.run();
 

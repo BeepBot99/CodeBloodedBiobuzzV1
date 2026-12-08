@@ -9,6 +9,8 @@ import dev.nextftc.telemetry.TelemetryTable;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.util.Context;
 
+import java.util.function.Supplier;
+
 import static com.pedropathing.ivy.commands.Commands.*;
 
 @Config
@@ -20,13 +22,14 @@ public final class Turret {
     public static double kD = 0.0009;
     public static double kI = 0;
     public static double iZone = 2;
+    public static double maxIntegral = 0.2;
     public static boolean logCurrent = false;
 
     private static double transferAngle = 0;
 
     private final Controller controller = Controller.proportional(() -> kP)
             .plus(Controller.derivative(() -> kD))
-            .plus(Controller.integral(() -> kI, () -> iZone, () -> 1.0, () -> Double.POSITIVE_INFINITY));
+            .plus(integral(() -> kI, () -> iZone, () -> maxIntegral));
     private final DcMotorEx motor;
     private final Context context;
     private final TelemetryTable table = Telemetry.table("Turret");
@@ -117,6 +120,7 @@ public final class Turret {
                     break;
                 case OFF:
                     motor.setPower(0);
+                    controller.reset();
                     break;
             }
 
@@ -138,5 +142,58 @@ public final class Turret {
     enum Mode {
         POSITION,
         OFF
+    }
+
+    private static Controller integral(
+            Supplier<Double> kI,
+            Supplier<Double> iZone,
+            Supplier<Double> maxPower
+    ) {
+        return new Controller() {
+            private double integral = 0;
+            double previousTime;
+            double dt;
+            private double lastError;
+
+            @Override
+            public double calculate(double target, double error) {
+                double now = System.nanoTime();
+
+                if (this.previousTime == 0) {
+                    this.previousTime = now;
+                    return 0;
+                }
+
+                dt = (now - previousTime) * 1e-9;
+                previousTime = now;
+
+                double gain = kI.get();
+
+                if (Math.abs(error) > iZone.get() || gain == 0) {
+                    integral = 0;
+                    return 0;
+                }
+
+                if (Math.signum(lastError) != Math.signum(error)) {
+                    integral = 0;
+                }
+
+                integral += error * dt;
+
+                double limit = maxPower.get() / Math.abs(gain);
+                integral = Math.max(-limit, Math.min(limit, integral));
+
+                lastError = error;
+
+                return gain * integral;
+            }
+
+            @Override
+            public void reset() {
+                integral = 0;
+                previousTime = 0;
+                dt = 0;
+            }
+        };
     }
 }
