@@ -26,7 +26,7 @@ public class LeftWaitAuto extends RobotOpMode {
 
     @Override
     public void start() {
-        drivetrain.follower.setPose(start);
+        drivetrain.setPose(start);
         schedule(
                 sequential(
                         follow(drivetrain.follower, line(start, path1).constant(3 * Math.PI / 2))

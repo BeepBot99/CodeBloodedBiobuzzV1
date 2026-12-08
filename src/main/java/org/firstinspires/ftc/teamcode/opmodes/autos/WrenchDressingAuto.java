@@ -52,8 +52,7 @@ public class WrenchDressingAuto extends RobotOpMode {
 
     @Override
     public void start() {
-        drivetrain.follower.setPose(shootingPose);
-        drivetrain.follower.update();
+        drivetrain.setPose(shootingPose);
         schedule(
                 sequential(
                         say("i am start"),

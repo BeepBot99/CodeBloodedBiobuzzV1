@@ -7,15 +7,17 @@ import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.TelemetryTable;
 import dev.nullftc.profiler.Profiler;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.control.VelocityController;
 import org.firstinspires.ftc.teamcode.util.Context;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
 @Config
 public class Flywheel {
-    public static double kP = 0.008;
-    public static double kV = 0.000328;
-    public static double kS = 0.064;
+    public static VelocityController.Coefficients pidCoefficients = new VelocityController.Coefficients(0.003, 0.00037, 0.08);
+    public final VelocityController velocityController = new VelocityController(() -> pidCoefficients);
+
+    public static double fullPowerTicksThreshold = 70;
     private final Profiler profiler;
 
     public static boolean logCurrent = false;
@@ -41,6 +43,10 @@ public class Flywheel {
         mode = mode == Mode.OFF ? Mode.VELOCITY : Mode.OFF;
     }
 
+    public void setEnabled(boolean enabled) {
+        mode = enabled ? Mode.VELOCITY : Mode.OFF;
+    }
+
     public double getTarget() {
         return target;
     }
@@ -59,10 +65,18 @@ public class Flywheel {
             switch (mode) {
                 case OFF:
                     motor.setPower(0);
+                    velocityController.reset();
                     break;
                 case VELOCITY:
                     double velocity = motor.getVelocity();
-                    double power = kP * (target - velocity) + kV * target + kS * Math.signum(target);
+                    double error = (target - velocity);
+                    double power;
+                    if (Math.abs(error) > fullPowerTicksThreshold) {
+                        power = target > velocity ? 1 : 0;
+                    }
+                    else {
+                        power = velocityController.calculate(target, error);
+                    }
                     motor.setPower(power);
                     break;
             }
