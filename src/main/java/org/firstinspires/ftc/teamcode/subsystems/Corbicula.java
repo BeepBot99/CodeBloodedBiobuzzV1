@@ -17,7 +17,7 @@ public class Corbicula {
 
     private final ServoImplEx servo;
     private final TelemetryTable table = Telemetry.table("Corbicula");
-    private Mode mode = Mode.OFF;
+    private Mode mode = Mode.UP;
     private final Profiler profiler;
 
     public Corbicula(Context context) {
