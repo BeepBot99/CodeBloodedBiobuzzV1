@@ -50,8 +50,8 @@ public final class Context implements AutoCloseable {
         return new CachingServo(hardwareMap.get(Servo.class, name));
     }
 
-    public ServoImplEx servoEx(String name) {
-        return hardwareMap.get(ServoImplEx.class, name);
+    public PwmControl pwmControl(String name) {
+        return hardwareMap.get(PwmControl.class, name);
     }
 
     public DcMotorEx motor(String name) {

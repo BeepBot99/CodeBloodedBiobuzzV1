@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.ivy.Command;
+import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
 import dev.nextftc.telemetry.Telemetry;
@@ -16,13 +17,15 @@ public class Corbicula {
     public static double upPosition = 0.22;
     public static double downPosition = 0.635;
 
-    private final ServoImplEx servo;
+    private final Servo servo;
+    private final PwmControl pwmControl;
     private final TelemetryTable table = Telemetry.table("Corbicula");
     private Mode mode = Mode.UP;
     private final Profiler profiler;
 
     public Corbicula(Context context) {
-        this.servo = context.servoEx("corbicula");
+        this.servo = context.servo("corbicula");
+        this.pwmControl = context.pwmControl("corbicula");
         this.profiler = context.profiler;
     }
 
@@ -43,15 +46,15 @@ public class Corbicula {
             profiler.start("Corbicula");
             switch (mode) {
                 case UP:
-                    servo.setPwmEnable(); // dairy may cache value and setPosition won't turn servo on
+                    pwmControl.setPwmEnable();
                     servo.setPosition(upPosition);
                     break;
                 case DOWN:
-                    servo.setPwmEnable();
+                    pwmControl.setPwmEnable();
                     servo.setPosition(downPosition);
                     break;
                 case OFF:
-                    servo.setPwmDisable();
+                    pwmControl.setPwmDisable();
                     break;
             }
 
