@@ -22,8 +22,8 @@ public final class Context implements AutoCloseable {
     public final HardwareMap hardwareMap;
     public final ElapsedTime loopTimer;
     public final VoltageSensor voltageSensor;
-    private final TelemetryBackend dashboardBackend;
     public final Profiler profiler;
+    private final TelemetryBackend dashboardBackend;
 
     public Context(OpMode opMode, ElapsedTime loopTimer) {
         hardwareMap = opMode.hardwareMap;
@@ -48,6 +48,10 @@ public final class Context implements AutoCloseable {
 
     public Servo servo(String name) {
         return new CachingServo(hardwareMap.get(Servo.class, name));
+    }
+
+    public ServoImplEx servoEx(String name) {
+        return hardwareMap.get(ServoImplEx.class, name);
     }
 
     public DcMotorEx motor(String name) {

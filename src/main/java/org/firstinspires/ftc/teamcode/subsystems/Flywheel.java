@@ -44,7 +44,7 @@ public class Flywheel {
     }
 
     public void setEnabled(boolean enabled) {
-        mode = enabled ? Mode.VELOCITY : Mode.OFF;
+        mode = enabled ?  Mode.VELOCITY : Mode.OFF;
     }
 
     public double getTarget() {
@@ -77,7 +77,7 @@ public class Flywheel {
                     else {
                         power = velocityController.calculate(target, error);
                     }
-                    motor.setPower(power);
+                    motor.setPower(-power);
                     break;
             }
 

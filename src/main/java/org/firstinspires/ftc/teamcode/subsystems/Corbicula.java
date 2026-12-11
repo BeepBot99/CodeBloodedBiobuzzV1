@@ -16,13 +16,13 @@ public class Corbicula {
     public static double upPosition = 0.22;
     public static double downPosition = 0.635;
 
-    private final Servo servo;
+    private final ServoImplEx servo;
     private final TelemetryTable table = Telemetry.table("Corbicula");
     private Mode mode = Mode.UP;
     private final Profiler profiler;
 
     public Corbicula(Context context) {
-        this.servo = context.servo("corbicula");
+        this.servo = context.servoEx("corbicula");
         this.profiler = context.profiler;
     }
 
@@ -43,15 +43,15 @@ public class Corbicula {
             profiler.start("Corbicula");
             switch (mode) {
                 case UP:
-                    ((ServoImplEx) servo).setPwmEnable(); // dairy may cache value and setPosition won't turn servo on
+                    servo.setPwmEnable(); // dairy may cache value and setPosition won't turn servo on
                     servo.setPosition(upPosition);
                     break;
                 case DOWN:
-                    ((ServoImplEx) servo).setPwmEnable();
+                    servo.setPwmEnable();
                     servo.setPosition(downPosition);
                     break;
                 case OFF:
-                    ((ServoImplEx) servo).setPwmDisable();
+                    servo.setPwmDisable();
                     break;
             }
 
