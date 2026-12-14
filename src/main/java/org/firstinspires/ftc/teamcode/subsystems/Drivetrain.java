@@ -66,7 +66,7 @@ public class Drivetrain {
         double heading = follower.pose().heading();
         double voltage = voltageSensor.getVoltage();
 
-        Vector2D robotInput = Vector2D.cartesian(forward, -lateral)
+        Vector2D robotInput = Vector2D.cartesian(forward, lateral)
                 .rotate(-heading - relativeDriveOffsetRadians);
 
         Vector2D snappedInput = snapToAxis(robotInput);

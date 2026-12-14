@@ -27,7 +27,7 @@ public class CompetitionTeleOp extends RobotOpMode {
     public void loop() {
         wrapLoop(() -> {
             profiler.start("Drive");
-            drivetrain.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, -gamepad1.right_stick_x);
+            drivetrain.drive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
             profiler.end("Drive");
 
             profiler.start("Shooting Controller");

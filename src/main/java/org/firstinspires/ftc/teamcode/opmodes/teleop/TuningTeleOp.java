@@ -40,7 +40,7 @@ public class TuningTeleOp extends RobotOpMode {
     @Override
     public void loop() {
         wrapLoop(() -> {
-            drivetrain.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, -gamepad1.right_stick_x);
+            drivetrain.drive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
 
             if (gamepad1.right_bumper || enableIntake) intake.lower.set(lowerIntakeVelocityMode ? IntakeShaft.Mode.VELOCITY : IntakeShaft.Mode.POWER, lowerIntakeSetpoint);
             else intake.lower.off();

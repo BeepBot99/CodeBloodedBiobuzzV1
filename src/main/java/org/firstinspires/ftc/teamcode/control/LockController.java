@@ -43,10 +43,7 @@ public class LockController {
             return 0;
         } else {
             double error = lockedTarget - current;
-            if (hasAngularError) {
-                error = angleWrap(error);
-            }
-            return predictiveController.getOutput(error, velocity);
+            return predictiveController.getOutput(error, velocity, hasAngularError);
         }
     }
 
@@ -58,7 +55,7 @@ public class LockController {
         return lockedTarget;
     }
 
-    private static double angleWrap(double angle) {
+    static double angleWrap(double angle) {
         while (angle <= -Math.PI) angle += 2 * Math.PI;
         while (angle > Math.PI) angle -= 2 * Math.PI;
         return angle;
