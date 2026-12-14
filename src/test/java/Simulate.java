@@ -1,3 +1,4 @@
+import android.os.Environment;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import dev.nextftc.telemetry.Telemetry;
 import org.codeblooded.ftcodesim.ascope.boundaries.MotionVector;
@@ -16,9 +17,15 @@ import org.codeblooded.ftcodesim.simulator.FTCodeSim;
 import org.firstinspires.ftc.teamcode.control.ShootingController;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
+import java.io.File;
 import java.io.IOException;
 
+@RunWith(RobolectricTestRunner.class)
+@Config(shadows = ShadowAppUtil.class)
 public class Simulate {
     @Test
     public void test() throws IOException, InterruptedException {
@@ -81,7 +88,6 @@ public class Simulate {
         Telemetry.getRegistry().register(simBackend);
 
         FTCodeSim sim = new FTCodeSim(simConfig);
-
 
         Thread loggingThread = new Thread(() -> {
             double hiveHeight = 59.55;

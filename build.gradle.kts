@@ -29,4 +29,14 @@ dependencies {
 
     testImplementation("org.codeblooded.ftcodesim:ftcodesim:0.3.1-beta")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+}
+
+// Robolectric 4.14.1's ASM version cannot instrument Java 25 class files.
+// Keep the Android simulation tests on a compatible runtime without changing
+// the Gradle daemon or Android build toolchain.
+tasks.withType<Test>().configureEach {
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    })
 }
