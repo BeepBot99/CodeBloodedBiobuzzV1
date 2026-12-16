@@ -1,27 +1,57 @@
 package org.firstinspires.ftc.teamcode.control;
 
-import static org.firstinspires.ftc.teamcode.control.LockController.angleWrap;
+import com.pedropathing.controllers.Controller;
+import com.pedropathing.utils.Angle;
 
-public class PredictiveController {
-    public double kP;
-    public double kL;
-    public double kQ;
+import java.util.function.Supplier;
 
-    public PredictiveController(double kP, double kLinear, double kQuadratic) {
-        this.kP = kP;
-        this.kL = kLinear;
-        this.kQ = kQuadratic;
-    }
+public final class PredictiveController implements Controller {
 
-    public double getOutput(double error, double velocity, boolean angular) {
-        double predictedError = error
-                - velocity * kL
-                - velocity * Math.abs(velocity) * kQ;
+    public static class Coefficients {
+        public double kP;
+        public double kL;
+        public double kQ;
+        public boolean angular;
 
-        if (angular) {
-            predictedError = angleWrap(predictedError);
+        public Coefficients(double kP, double kL, double kQ, boolean angular) {
+            this.kP = kP;
+            this.kL = kL;
+            this.kQ = kQ;
+            this.angular = angular;
         }
 
-        return kP * predictedError;
+        public Coefficients() {
+            this(0, 0, 0, false);
+        }
+    }
+
+    private final Supplier<Coefficients> coefficients;
+
+    public PredictiveController(Supplier<Coefficients> coefficients) {
+        this.coefficients = coefficients;
+    }
+
+    @Override
+    public double calculate(double target, double error) {
+        throw new RuntimeException("Cannot use predictive controller without velocity. Use .calculate(double target, double error, double velocity) instead.");
+    }
+
+    @Override
+    public double calculate(double target, double error, double velocity) {
+        Coefficients c = coefficients.get();
+
+        if (c.angular) {
+            error = Angle.normalizeSigned(error);
+        }
+
+        double predictedError = error
+                - velocity * c.kL
+                - velocity * Math.abs(velocity) * c.kQ;
+
+        if (c.angular) {
+            predictedError = Angle.normalizeSigned(predictedError);
+        }
+
+        return c.kP * predictedError;
     }
 }

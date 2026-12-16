@@ -4,11 +4,10 @@ import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoImplEx;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.TelemetryTable;
-import dev.nullftc.profiler.Profiler;
 import org.firstinspires.ftc.teamcode.util.Context;
+import dev.nullftc.profiler.Profiler;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
@@ -20,8 +19,8 @@ public class Corbicula {
     private final Servo servo;
     private final PwmControl pwmControl;
     private final TelemetryTable table = Telemetry.table("Corbicula");
-    private Mode mode = Mode.UP;
     private final Profiler profiler;
+    private Mode mode = Mode.UP;
 
     public Corbicula(Context context) {
         this.servo = context.servo("corbicula");

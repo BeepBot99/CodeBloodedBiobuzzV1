@@ -77,7 +77,7 @@ public class IntakeShaft {
                 double desiredVoltage = velocityController.calculate(
                         target, error
                 );
-                output = desiredVoltage / context.voltageSensor.getVoltage();
+                output = desiredVoltage / context.getVoltage();
 
                 table.log("DesiredVoltage", desiredVoltage);
                 table.log("TargetVelocity", target);

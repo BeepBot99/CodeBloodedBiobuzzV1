@@ -4,6 +4,7 @@ import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.seattlesolvers.solverslib.photon.PhotonCore;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.ftc.FtcTelemetry;
 import dev.nullftc.profiler.Profiler;
@@ -14,6 +15,7 @@ import org.firstinspires.ftc.teamcode.util.Context;
 import java.util.List;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static org.firstinspires.ftc.teamcode.util.Context.usePhoton;
 
 public abstract class RobotOpMode extends OpMode {
     protected final ElapsedTime loopTimer = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
@@ -30,6 +32,18 @@ public abstract class RobotOpMode extends OpMode {
 
     @Override
     public void init() {
+        hubs = hardwareMap.getAll(LynxModule.class);
+
+        if (usePhoton) {
+            PhotonCore.CONTROL_HUB.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+            PhotonCore.EXPANSION_HUB.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+            PhotonCore.experimental.setMaximumParallelCommands(8); // Can be adjusted based on user preference - but raising this number further can cause issues
+            PhotonCore.enable();
+        }
+        else {
+            hubs.forEach(hub -> hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL));
+        }
+
         Scheduler.reset();
         context = new Context(this, loopTimer);
         profiler = context.profiler;
@@ -51,9 +65,6 @@ public abstract class RobotOpMode extends OpMode {
                 sensors.periodic(),
                 turret.periodic()
         );
-
-        hubs = hardwareMap.getAll(LynxModule.class);
-        hubs.forEach(hub -> hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL));
         profiler.end("Init");
     }
 
@@ -71,7 +82,11 @@ public abstract class RobotOpMode extends OpMode {
         profiler.start("Pre Loop");
         Telemetry.log("Robot/Loop/Time (ms)", loopTimer.milliseconds());
         loopTimer.reset();
-        hubs.forEach(LynxModule::clearBulkCache);
+        if (usePhoton) {
+            PhotonCore.CONTROL_HUB.clearBulkCache();
+            PhotonCore.EXPANSION_HUB.clearBulkCache();
+        } else hubs.forEach(LynxModule::clearBulkCache);
+
         profiler.end("Pre loop");
 
         profiler.start("Main Loop");

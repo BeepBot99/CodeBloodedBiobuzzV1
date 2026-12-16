@@ -12,6 +12,8 @@
             <RevTouchSensor name="pollenSensor4" port="6"/>
             <goBILDAPinpoint name="pinpoint" port="0" bus="3"/>
         </LynxModule>
+    </LynxUsbDevice>
+    <LynxUsbDevice name="Expansion Hub Portal 1" serialNumber="DQ2BC4A2">
         <LynxModule name="Expansion Hub 2" port="2">
             <goBILDA5202SeriesMotor name="frontRight" port="0"/>
             <goBILDA5202SeriesMotor name="frontLeft" port="1"/>

@@ -1,38 +1,37 @@
 package org.firstinspires.ftc.teamcode.control;
 
+import com.pedropathing.controllers.Controller;
+
 public class LockController {
     private double lockedTarget = 0;
     private boolean decelerating = true;
-    public double lockingInputThreshold;
-    public double maximumLockingVelocity;
-    public boolean enabled = false; // TODO fix foresight heading lock and compare that else use PD controller
+    private boolean hasInput = false;
+    private double error = 0;
 
-    private final boolean hasAngularError;
-    private final PredictiveController predictiveController;
+    private final double lockingInputThreshold;
+    private final double maximumLockingVelocity;
+    private final Controller controller;
 
     /**
      * Keeps track of a target locked position and outputs the power required to hold it.
      * Releases the hold/lock when the input is above lockingInputThreshold updates the lock once maximumLockingVelocity is reached
      */
-    public LockController(double kP, double kL, double kQ, double lockingInputThreshold, double maximumLockingVelocity, boolean hasAngularError) {
-        this.hasAngularError = hasAngularError;
+    public LockController(Controller controller, double lockingInputThreshold, double maximumLockingVelocity) {
         this.lockingInputThreshold = lockingInputThreshold;
         this.maximumLockingVelocity = maximumLockingVelocity;
-        this.predictiveController = new PredictiveController(kP, kL, kQ);
+        this.controller = controller;
     }
 
     /**
-     * @param input desired motion from joystick
-     * @param current current position
+     * @param input    desired motion from joystick
+     * @param current  current position
      * @param velocity current velocity
      */
     public double getOutput(double input, double scaledInput, double current, double velocity) {
-        if (!enabled) {
-            reset();
-            return scaledInput;
-        }
+        error = 0;
 
-        if (Math.abs(input) > lockingInputThreshold) {
+        hasInput = Math.abs(input) > lockingInputThreshold;
+        if (hasInput) {
             decelerating = true;
             return scaledInput;
         } else if (Math.abs(velocity) < maximumLockingVelocity && decelerating) {
@@ -42,22 +41,35 @@ public class LockController {
         } else if (decelerating) {
             return 0;
         } else {
-            double error = lockedTarget - current;
-            return predictiveController.getOutput(error, velocity, hasAngularError);
+            error = lockedTarget - current;
+            return controller.calculate(lockedTarget, error, velocity);
         }
     }
 
     public void reset() {
         decelerating = true; // sets new lockedTarget once stopped
+        error = 0;
+        lockedTarget = 0;
+    }
+
+    public double getError() {
+        return error;
+    }
+
+    public boolean isLocking() {
+        return !hasInput && !decelerating;
     }
 
     public double getLockedTarget() {
         return lockedTarget;
     }
 
-    static double angleWrap(double angle) {
-        while (angle <= -Math.PI) angle += 2 * Math.PI;
-        while (angle > Math.PI) angle -= 2 * Math.PI;
+    public static double angleWrap(double angle) {
+        angle %= 2 * Math.PI;
+
+        if (angle <= -Math.PI) angle += 2 * Math.PI;
+        if (angle > Math.PI) angle -= 2 * Math.PI;
+
         return angle;
     }
 }

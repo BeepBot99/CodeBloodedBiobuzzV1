@@ -29,9 +29,11 @@ public final class Turret {
     private static double transferAngle = 0;
     private final Profiler profiler;
 
-    private final Controller controller = Controller.proportional(() -> kP)
-            .plus(Controller.derivative(() -> kD))
-            .plus(integral(() -> kI, () -> iZone, () -> maxIntegral));
+    private final Controller controller = Controller.sum(
+            Controller.proportional(() -> kP),
+            Controller.derivative(() -> kD),
+            integral(() -> kI, () -> iZone, () -> maxIntegral)
+    );
     private final DcMotorEx motor;
     private final Context context;
     private final TelemetryTable table = Telemetry.table("Turret");

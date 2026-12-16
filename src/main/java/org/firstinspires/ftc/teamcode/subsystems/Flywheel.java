@@ -77,7 +77,7 @@ public class Flywheel {
                     else {
                         power = velocityController.calculate(target, error);
                     }
-                    motor.setPower(-power);
+                    motor.setPower(power);
                     break;
             }
 
@@ -98,4 +98,3 @@ public class Flywheel {
         VELOCITY
     }
 }
-

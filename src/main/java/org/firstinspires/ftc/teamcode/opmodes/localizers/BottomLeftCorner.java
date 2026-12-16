@@ -17,6 +17,7 @@ public class BottomLeftCorner extends OpMode {
     public void start() {
         Drivetrain.setTransferPose(new Pose(6.15, 7.28, Math.PI / 2));
         Turret.setTransferAngle(0);
+        requestOpModeStop();
     }
 
     @Override
