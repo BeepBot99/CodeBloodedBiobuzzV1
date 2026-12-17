@@ -32,6 +32,7 @@ public abstract class RobotOpMode extends OpMode {
 
     @Override
     public void init() {
+        profiler.start("Init");
         hubs = hardwareMap.getAll(LynxModule.class);
 
         if (usePhoton) {
@@ -47,7 +48,6 @@ public abstract class RobotOpMode extends OpMode {
         Scheduler.reset();
         context = new Context(this, loopTimer);
         profiler = context.profiler;
-        profiler.start("Init");
 
         drivetrain = new Drivetrain(context);
         intake = new Intake(context);

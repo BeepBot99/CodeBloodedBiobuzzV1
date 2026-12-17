@@ -229,6 +229,7 @@ public class Drivetrain {
             profiler.end("Follower Update");
             transferPose = pose();
 
+            profiler.start("Drivetrain Telemetry");
             table.log("X Target", xLock.getLockedTarget());
             table.log("Y Target", yLock.getLockedTarget());
             table.log("Heading Target", headingLock.getLockedTarget());
@@ -241,6 +242,7 @@ public class Drivetrain {
             table.log("Heading Error", headingLock.getError());
             table.log("Heading Locking?", headingLock.isLocking());
             table.log("Speed", follower.velocity().linSpeed());
+            profiler.end("Drivetrain Telemetry");
             profiler.end("Drivetrain Periodic");
         });
     }
