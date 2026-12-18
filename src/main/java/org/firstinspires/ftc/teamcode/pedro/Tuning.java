@@ -8,6 +8,7 @@ import com.pedropathing.tuning.autotune.Procedure;
 import com.pedropathing.tuning.autotune.Tuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.ForesightTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.PinpointTuner;
+import org.firstinspires.ftc.teamcode.pedro.procedures.SOTMTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.Tests;
 
 public class Tuning {
@@ -24,5 +25,10 @@ public class Tuning {
     @Tuner(name = "Tests")
     public static Procedure tests() {
         return new Tests(h -> new Follower(new PinpointLocalizer(h, Constants.localizerConfig), new Mecanum(h, Constants.drivetrainConfig), new Foresight(Constants.foresightConfig)));
+    }
+
+    @Tuner(name = "SOTM Tuner")
+    public static Procedure sotm() {
+        return new SOTMTuner(h -> new PinpointLocalizer(h, Constants.localizerConfig), h -> new Mecanum(h, Constants.drivetrainConfig));
     }
 }

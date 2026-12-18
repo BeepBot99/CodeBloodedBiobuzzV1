@@ -83,7 +83,6 @@ public class Simulate {
         simConfig.field = SeasonField.BIOBUZZ;
         simConfig.autoConfigureAscope = true;
 
-
         RLOGTelemetry simBackend = new RLOGTelemetry();
         Telemetry.getRegistry().register(simBackend);
 
