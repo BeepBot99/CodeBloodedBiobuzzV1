@@ -41,7 +41,6 @@ public class Drivetrain {
     public final Follower follower;
     private final Context context;
     private final TelemetryTable table = Telemetry.table("Drivetrain");
-    private final TelemetryTable manualDriveTable = table.table("ManualDrive");
 
     public static final PredictiveController.Coefficients headingLockCoefficients = new PredictiveController.Coefficients(0, Constants.foresightConfig.headingBrakeCoefficients.get().x(), Constants.foresightConfig.headingBrakeCoefficients.get().y(), true);
     public static final PredictiveController.Coefficients xLockCoefficients = new PredictiveController.Coefficients(0, Constants.foresightConfig.linearBrakeCoefficients.get().get(0, 0), Constants.foresightConfig.quadraticBrakeCoefficients.get().get(0, 0), false);
@@ -137,21 +136,6 @@ public class Drivetrain {
                 .rotate(-heading);
 
         follower.manual(robotOutput.x(), robotOutput.y(), turnOutput);
-
-        manualDriveTable.log("Input/X", forward);
-        manualDriveTable.log("Input/Y", lateral);
-        manualDriveTable.log("Input/Turn", turn);
-
-        manualDriveTable.log("Scaled/X", scaledInput.x());
-        manualDriveTable.log("Scaled/Y", scaledInput.y());
-        manualDriveTable.log("Scaled/Turn", scaledTurn);
-
-        manualDriveTable.log("Output/Field/X", fieldX);
-        manualDriveTable.log("Output/Field/Y", fieldY);
-
-        manualDriveTable.log("Output/Robot/X", robotOutput.x());
-        manualDriveTable.log("Output/Robot/Y", robotOutput.y());
-        manualDriveTable.log("Output/Turn", turnOutput);
     }
 
     public static Controller staticDeadZoneFeedforward(double kS, double deadZone) {
@@ -230,10 +214,7 @@ public class Drivetrain {
             transferPose = pose();
 
             profiler.start("Drivetrain Telemetry");
-            table.log("X Target", xLock.getLockedTarget());
-            table.log("Y Target", yLock.getLockedTarget());
             table.log("Heading Target", headingLock.getLockedTarget());
-            table.log("Pose", follower.pose());
             table.log("Pose x", follower.pose().x());
             table.log("Pose y", follower.pose().y());
             table.log("Pose heading (deg)", Math.toDegrees(follower.pose().heading()));
