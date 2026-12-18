@@ -14,7 +14,7 @@ import static com.pedropathing.ivy.commands.Commands.infinite;
 
 @Config
 public class Flywheel {
-    public static VelocityController.Coefficients pidCoefficients = new VelocityController.Coefficients(0.003, 0.00037, 0.08);
+    public static VelocityController.Coefficients pidCoefficients = new VelocityController.Coefficients(0.0005, 0.00038, 0.039);
     public final VelocityController velocityController = new VelocityController(() -> pidCoefficients);
 
     public static double fullPowerTicksThreshold = 70;

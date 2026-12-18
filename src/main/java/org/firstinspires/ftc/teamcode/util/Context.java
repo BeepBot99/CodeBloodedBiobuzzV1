@@ -31,7 +31,6 @@ public final class Context implements AutoCloseable {
     private double cachedVoltage;
     private long lastVoltageReadTime;
     public final Profiler profiler;
-    private final TelemetryBackend dashboardBackend;
 
     public Context(OpMode opMode, ElapsedTime loopTimer) {
         hardwareMap = opMode.hardwareMap;
@@ -39,10 +38,6 @@ public final class Context implements AutoCloseable {
         voltageSensor = hardwareMap.voltageSensor.iterator().next();
         cachedVoltage = voltageSensor.getVoltage();
         lastVoltageReadTime = System.nanoTime();
-
-        dashboardBackend = new DriverStationBackend(FtcDashboard.getInstance().getTelemetry());
-
-        Telemetry.getRegistry().register(dashboardBackend);
 
         FtcTelemetry.getConfig().liveServer = liveTelemetryServer;
         FtcTelemetry.getConfig().driverStation = driverStationTelemetry;
@@ -67,7 +62,9 @@ public final class Context implements AutoCloseable {
     public synchronized double getVoltage() {
         long now = System.currentTimeMillis();
         if (now - lastVoltageReadTime >= 5000) {
+            profiler.start("VoltageSensor");
             cachedVoltage = voltageSensor.getVoltage();
+            profiler.end("VoltageSensor");
             lastVoltageReadTime = now;
         }
         return cachedVoltage;
@@ -89,8 +86,6 @@ public final class Context implements AutoCloseable {
                 profiler.shutdown();
             } catch (Exception e) {
                 e.printStackTrace();
-            } finally {
-                Telemetry.getRegistry().unregister(dashboardBackend);
             }
         });
 
