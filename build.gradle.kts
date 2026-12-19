@@ -5,6 +5,8 @@ plugins {
 
 repositories {
     maven("https://jitpack.io/")
+    maven("https://maven.anygeneric.dev/")
+
 }
 
 ftc {
@@ -27,6 +29,8 @@ dependencies {
     implementation("dev.nextftc.v2:telemetry-ftc:0.4.0")
     implementation("com.davisluxenberg:Profiler:1.0.0")
     implementation("org.solverslib:photon:0.3.6")
+    implementation("dev.anygeneric:blazeftc:0.1.67")
+    implementation("dev.anygeneric:blazeftc_pedro3:0.1.67")
 
     testImplementation("org.codeblooded.ftcodesim:ftcodesim:0.3.1-beta")
     testImplementation("junit:junit:4.13.2")

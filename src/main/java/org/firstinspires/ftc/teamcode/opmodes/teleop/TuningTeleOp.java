@@ -25,11 +25,6 @@ public class TuningTeleOp extends RobotOpMode {
     public static boolean enableTurret = false;
 
     @Override
-    public void init() {
-        super.init();
-    }
-
-    @Override
     public void init_loop() {
         Telemetry.log("Robot/Loop/Time (ms)", loopTimer.milliseconds());
         loopTimer.reset();

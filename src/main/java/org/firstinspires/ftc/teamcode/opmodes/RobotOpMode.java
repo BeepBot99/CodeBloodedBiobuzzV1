@@ -5,6 +5,9 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.photon.PhotonCore;
+import dev.anygeneric.blazeftc.BlazeDummyPlug;
+import dev.anygeneric.blazeftc.BlazeFTC;
+import dev.anygeneric.blazeftc_pedro.Pedro3SingleDataLocalizer;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.ftc.FtcTelemetry;
 import dev.nullftc.profiler.Profiler;
@@ -15,6 +18,7 @@ import org.firstinspires.ftc.teamcode.util.Context;
 import java.util.List;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static org.firstinspires.ftc.teamcode.util.Context.useBlaze;
 import static org.firstinspires.ftc.teamcode.util.Context.usePhoton;
 
 public abstract class RobotOpMode extends OpMode {
@@ -34,7 +38,11 @@ public abstract class RobotOpMode extends OpMode {
     public void init() {
         hubs = hardwareMap.getAll(LynxModule.class);
 
-        if (usePhoton) {
+        if (useBlaze) {
+            BlazeDummyPlug.initializeBlazeFTC(hardwareMap);
+            BlazeDummyPlug.engageMotorAccel(hardwareMap);
+        }
+        else if (usePhoton) {
             PhotonCore.CONTROL_HUB.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
             PhotonCore.EXPANSION_HUB.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
             PhotonCore.experimental.setMaximumParallelCommands(8); // Can be adjusted based on user preference - but raising this number further can cause issues
@@ -57,6 +65,12 @@ public abstract class RobotOpMode extends OpMode {
         turret = new Turret(context);
         shootingController = new ShootingController(context, turret, flywheel);
 
+        if (useBlaze) {
+            Pedro3SingleDataLocalizer.setup(drivetrain.follower, () -> {
+                drivetrain.follower.update();
+            }); // not thread safe
+        }
+
         schedule(
                 drivetrain.periodic(),
                 intake.periodic(),
@@ -66,6 +80,11 @@ public abstract class RobotOpMode extends OpMode {
                 turret.periodic()
         );
         profiler.end("Init");
+    }
+
+    @Override
+    public void start() {
+        if (useBlaze) { BlazeFTC.run(0); }
     }
 
     @Override
@@ -109,6 +128,7 @@ public abstract class RobotOpMode extends OpMode {
 
     @Override
     public void stop() {
+        if (useBlaze) { BlazeDummyPlug.closeBlazeFTC(); }
         context.close();
     }
 }

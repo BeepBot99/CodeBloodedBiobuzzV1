@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.opmodes.RobotOpMode;
 public class CompetitionTeleOp extends RobotOpMode {
     @Override
     public void start() {
+        super.start();
         flywheel.on();
         intake.lower.on();
         turret.on();

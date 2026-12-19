@@ -51,6 +51,7 @@ public class ForesightTuner extends Procedure {
         heading = measured("Heading Tuner", "heading kP", heading, true);
         double headingLinear = measured("Heading Braking", "the linear coefficient", headingBraking.get(0), false);
         double headingQuadratic = measured("Heading Braking", "the quadratic coefficient", headingBraking.get(1), false);
+        double maxAchievableHeadingVelocity = measured("Heading Braking", "maxAchievableHeadingVelocity", headingBraking.get(2), true);
 
         Inputs distanceBrakingInput = inputs("Distance", "The distance to drive in inches for the Forward and Strafe Braking Identifiers. Distance must be at least 15 inches for accurate results.");
         Inputs.Field<Double> distanceBraking = distanceBrakingInput.d("Distance").withDefault(36.0);
@@ -93,6 +94,7 @@ public class ForesightTuner extends Procedure {
 
         result("maxAchievableForwardVelocity", forwardVelocity);
         result("maxAchievableStrafeVelocity", strafeVelocity);
+        result("maxAchievableHeadingVelocity", maxAchievableHeadingVelocity);
         result("naturalForwardDeceleration", forwardDeceleration);
         result("naturalStrafeDeceleration", strafeDeceleration);
         result("headingBrakingLinearCoefficient", headingLinear);
@@ -131,6 +133,7 @@ public class ForesightTuner extends Procedure {
                         "\n" +
                         "                c.maxAchievableForwardVelocity.set("+forwardVelocity+");\n" +
                         "                c.maxAchievableStrafeVelocity.set("+strafeVelocity+");\n" +
+                        "                c.maxAchievableHeadingVelocity.set("+maxAchievableHeadingVelocity+");\n" +
                         "                c.naturalForwardDeceleration.set("+forwardDeceleration+");\n" +
                         "                c.naturalStrafeDeceleration.set("+strafeDeceleration+");\n" +
                         "            }\n" +
@@ -507,6 +510,8 @@ class HeadingBraking extends TuningOpMode<List<Double>> {
         Localizer localizer = localizerFunction.apply(hardwareMap);
         Drivetrain drivetrain = drivetrainFunction.apply(hardwareMap);
 
+        double maxAchievableHeadingVelocity = 0;
+
         localizer.setPose(Pose.zero());
         localizer.update();
 
@@ -525,6 +530,10 @@ class HeadingBraking extends TuningOpMode<List<Double>> {
             double currentHeading = localizer.pose().heading();
             totalHeading += Angle.normalizeSigned(currentHeading - previousHeading);
             previousHeading = currentHeading;
+
+            if (localizer.velocity().omega > maxAchievableHeadingVelocity) {
+                maxAchievableHeadingVelocity = localizer.velocity().omega;
+            }
 
             direction = (iteration % 2 == 0) ? 1 : -1;
             if (iteration < POWERS.length) {
@@ -568,7 +577,7 @@ class HeadingBraking extends TuningOpMode<List<Double>> {
                         drivetrain.stop();
 
                         double[] c = quadraticFit(velocityToBrakingDistance);
-                        coefficients = List.of(c[0], c[1]);
+                        coefficients = List.of(c[0], c[1], maxAchievableHeadingVelocity);
 
                         state = State.DONE;
                     } else {
