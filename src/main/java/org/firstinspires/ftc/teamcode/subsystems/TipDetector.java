@@ -64,7 +64,7 @@ public class TipDetector {
 
         visionPortal.setProcessorEnabled(aprilTag, false);
 
-        setManualExposure(2, 150);
+        setManualExposure(2, 150); // may not work if not streaming?
     }
 
     public void enableDetection(boolean isRed) {

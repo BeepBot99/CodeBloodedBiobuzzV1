@@ -66,7 +66,10 @@ public abstract class RobotOpMode extends OpMode {
         sensors = new Sensors(context);
         turret = new Turret(context);
         shootingController = new ShootingController(context, turret, flywheel);
-        if (isAuto) tipDetector = new TipDetector(context);
+        if (isAuto) {
+            tipDetector = new TipDetector(context);
+            schedule(tipDetector.periodic());
+        }
 
         if (useBlaze) {
             ElapsedTime pedroTimer = new ElapsedTime();
