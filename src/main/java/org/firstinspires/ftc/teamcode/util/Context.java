@@ -1,15 +1,11 @@
 package org.firstinspires.ftc.teamcode.util;
 
-import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.*;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import dev.frozenmilk.dairy.cachinghardware.CachingDcMotorEx;
 import dev.frozenmilk.dairy.cachinghardware.CachingServo;
-import dev.nextftc.telemetry.Telemetry;
-import dev.nextftc.telemetry.TelemetryBackend;
-import dev.nextftc.telemetry.ftc.DriverStationBackend;
 import dev.nextftc.telemetry.ftc.FtcTelemetry;
 import dev.nullftc.profiler.Profiler;
 import dev.nullftc.profiler.entry.BasicProfilerEntryFactory;

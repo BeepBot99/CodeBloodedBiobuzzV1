@@ -17,14 +17,6 @@ public class CompetitionTeleOp extends RobotOpMode {
     }
 
     @Override
-    public void init_loop() {
-        Telemetry.log("Robot/Loop/Time (ms)", loopTimer.milliseconds());
-        loopTimer.reset();
-
-        FtcTelemetry.update();
-    }
-
-    @Override
     public void loop() {
         wrapLoop(() -> {
             profiler.start("Drive");
@@ -67,5 +59,9 @@ public class CompetitionTeleOp extends RobotOpMode {
         drivetrain.setPose(pose);
         gamepad1.rumble(500);
         gamepad2.rumble(500);
+    }
+
+    {
+        isAuto = false;
     }
 }

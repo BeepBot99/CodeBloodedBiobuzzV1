@@ -31,8 +31,10 @@ public abstract class RobotOpMode extends OpMode {
     protected Sensors sensors;
     protected Turret turret;
     protected ShootingController shootingController;
+    protected TipDetector tipDetector;
     private List<LynxModule> hubs;
     protected Profiler profiler;
+    protected boolean isAuto = true;
 
     @Override
     public void init() {
@@ -64,9 +66,13 @@ public abstract class RobotOpMode extends OpMode {
         sensors = new Sensors(context);
         turret = new Turret(context);
         shootingController = new ShootingController(context, turret, flywheel);
+        if (isAuto) tipDetector = new TipDetector(context);
 
         if (useBlaze) {
+            ElapsedTime pedroTimer = new ElapsedTime();
             Pedro3SingleDataLocalizer.setup(drivetrain.follower, () -> {
+                Telemetry.log("Pedro/Loop/Time (ms)", pedroTimer.milliseconds());
+                pedroTimer.reset();
                 drivetrain.follower.update();
             }); // not thread safe
         }
@@ -92,7 +98,7 @@ public abstract class RobotOpMode extends OpMode {
         Telemetry.log("Robot/Loop/Time (ms)", loopTimer.milliseconds());
         loopTimer.reset();
 
-        Scheduler.execute();
+        if (isAuto) Scheduler.execute();
         FtcTelemetry.update();
     }
 
@@ -128,7 +134,8 @@ public abstract class RobotOpMode extends OpMode {
 
     @Override
     public void stop() {
-        if (useBlaze) { BlazeDummyPlug.closeBlazeFTC(); }
+        if (isAuto) tipDetector.stop();
         context.close();
+        if (useBlaze) { BlazeDummyPlug.closeBlazeFTC(); }
     }
 }
