@@ -1,19 +1,12 @@
 package org.firstinspires.ftc.teamcode.util;
 
-import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.*;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import dev.frozenmilk.dairy.cachinghardware.CachingDcMotorEx;
 import dev.frozenmilk.dairy.cachinghardware.CachingServo;
-import dev.nextftc.telemetry.Telemetry;
-import dev.nextftc.telemetry.TelemetryBackend;
-import dev.nextftc.telemetry.ftc.DriverStationBackend;
 import dev.nextftc.telemetry.ftc.FtcTelemetry;
-import dev.nullftc.profiler.Profiler;
-import dev.nullftc.profiler.entry.BasicProfilerEntryFactory;
-import dev.nullftc.profiler.exporter.CSVProfilerExporter;
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 
 import java.io.File;
@@ -24,6 +17,7 @@ public final class Context implements AutoCloseable {
     public static boolean liveTelemetryServer = true;
     public static boolean driverStationTelemetry = true;
     public static boolean logTelemetryToFile = true;
+    public static long voltageSensorRefreshMs = 5000;
 
     public final HardwareMap hardwareMap;
     public final ElapsedTime loopTimer;
@@ -43,16 +37,10 @@ public final class Context implements AutoCloseable {
         FtcTelemetry.getConfig().driverStation = driverStationTelemetry;
         FtcTelemetry.getConfig().logToFile = logTelemetryToFile;
 
-        File profileFolder = new File(AppUtil.FIRST_FOLDER, "profileLogs");
-        if (!profileFolder.exists()) profileFolder.mkdirs();
-        long timestamp = System.currentTimeMillis();
-        File profileFile = new File(profileFolder, "profiler-" + timestamp + ".csv");
-
-        profiler = Profiler.builder()
-                .factory(new BasicProfilerEntryFactory())
-                .exporter(new CSVProfilerExporter(profileFile))
-                .debugLog(true)
-                .build();
+        File folder = new File(AppUtil.FIRST_FOLDER, "profileLogs");
+        if (!folder.exists()) folder.mkdirs();
+        File file = new File(folder, "profiler-" + System.currentTimeMillis() + ".csv");
+        profiler = new Profiler(file);
     }
 
     public Servo servo(String name) {
@@ -61,7 +49,7 @@ public final class Context implements AutoCloseable {
 
     public synchronized double getVoltage() {
         long now = System.currentTimeMillis();
-        if (now - lastVoltageReadTime >= 5000) {
+        if (now - lastVoltageReadTime >= voltageSensorRefreshMs) {
             profiler.start("VoltageSensor");
             cachedVoltage = voltageSensor.getVoltage();
             profiler.end("VoltageSensor");

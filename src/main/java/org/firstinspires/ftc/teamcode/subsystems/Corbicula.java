@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.TelemetryTable;
 import org.firstinspires.ftc.teamcode.util.Context;
-import dev.nullftc.profiler.Profiler;
+import org.firstinspires.ftc.teamcode.util.Profiler;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 

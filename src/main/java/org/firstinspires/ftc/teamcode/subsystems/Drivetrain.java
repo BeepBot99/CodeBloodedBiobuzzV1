@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.control.LockController;
 import org.firstinspires.ftc.teamcode.control.PredictiveController;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.Context;
-import dev.nullftc.profiler.Profiler;
+import org.firstinspires.ftc.teamcode.util.Profiler;
 
 import java.util.function.Supplier;
 

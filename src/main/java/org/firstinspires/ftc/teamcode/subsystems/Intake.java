@@ -5,7 +5,7 @@ import com.pedropathing.ivy.Command;
 import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.telemetry.TelemetryTable;
 import org.firstinspires.ftc.teamcode.control.VelocityController;
-import dev.nullftc.profiler.Profiler;
+import org.firstinspires.ftc.teamcode.util.Profiler;
 import org.firstinspires.ftc.teamcode.util.Context;
 
 import static com.pedropathing.ivy.commands.Commands.*;
