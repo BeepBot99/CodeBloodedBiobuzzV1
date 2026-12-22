@@ -25,6 +25,14 @@ public class TuningTeleOp extends RobotOpMode {
     public static boolean enableTurret = false;
 
     @Override
+    public void init_loop() {
+        Telemetry.log("Robot/Loop/Time (ms)", loopTimer.milliseconds());
+        loopTimer.reset();
+
+        FtcTelemetry.update();
+    }
+
+    @Override
     public void loop() {
         wrapLoop(() -> {
             drivetrain.drive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
@@ -49,9 +57,5 @@ public class TuningTeleOp extends RobotOpMode {
             if (autoAim) shootingController.aim(drivetrain.pose(), drivetrain.velocity());
             else turret.setTargetDegrees(turretDegrees - Math.toDegrees(drivetrain.pose().heading()));
         });
-    }
-
-    {
-        isAuto = false;
     }
 }

@@ -31,10 +31,8 @@ public abstract class RobotOpMode extends OpMode {
     protected Sensors sensors;
     protected Turret turret;
     protected ShootingController shootingController;
-    protected TipDetector tipDetector;
     private List<LynxModule> hubs;
     protected Profiler profiler;
-    protected boolean isAuto = true;
 
     @Override
     public void init() {
@@ -66,10 +64,6 @@ public abstract class RobotOpMode extends OpMode {
         sensors = new Sensors(context);
         turret = new Turret(context);
         shootingController = new ShootingController(context, turret, flywheel);
-        if (isAuto) {
-            tipDetector = new TipDetector(context);
-            schedule(tipDetector.periodic());
-        }
 
         if (useBlaze) {
             ElapsedTime pedroTimer = new ElapsedTime();
@@ -101,7 +95,7 @@ public abstract class RobotOpMode extends OpMode {
         Telemetry.log("Robot/Loop/Time (ms)", loopTimer.milliseconds());
         loopTimer.reset();
 
-        if (isAuto) Scheduler.execute();
+        Scheduler.execute();
         FtcTelemetry.update();
     }
 
@@ -137,7 +131,6 @@ public abstract class RobotOpMode extends OpMode {
 
     @Override
     public void stop() {
-        if (isAuto) tipDetector.stop();
         context.close();
         if (useBlaze) { BlazeDummyPlug.closeBlazeFTC(); }
     }

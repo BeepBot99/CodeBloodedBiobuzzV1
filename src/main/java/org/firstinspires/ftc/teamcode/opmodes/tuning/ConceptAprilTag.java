@@ -170,6 +170,8 @@ public class ConceptAprilTag extends LinearOpMode {
             //.setLensIntrinsics(578.272, 578.272, 402.145, 221.506)
             // ... these parameters are fx, fy, cx, cy.
 
+            .setLensIntrinsics(544.2876017217492, 543.8059217350639, 332.20336755183894, 248.65289514406953)
+
             .build();
 
         // Adjust Image Decimation to trade-off detection-range for detection-rate.

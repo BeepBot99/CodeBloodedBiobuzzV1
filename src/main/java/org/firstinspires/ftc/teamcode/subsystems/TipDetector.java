@@ -51,11 +51,14 @@ public class TipDetector {
     public TipDetector(Context context) {
         profiler = context.profiler;
 
-        aprilTag = new AprilTagProcessor.Builder().build();
+        aprilTag = new AprilTagProcessor.Builder()
+                .setLensIntrinsics(544.2876017217492, 543.8059217350639, 332.20336755183894, 248.65289514406953)
+                .build();
+
         aprilTag.setDecimation(3);
 
         visionPortal = new VisionPortal.Builder()
-                .setCameraResolution(new Size(1280, 800)) // maybe lower this
+                .setCameraResolution(new Size(1280, 800)) // maybe lower this, try 630, 480
                 .setStreamFormat(VisionPortal.StreamFormat.MJPEG)
                 .setCamera(context.hardwareMap.get(
                         WebcamName.class, "AprilTagWebcam"))
@@ -128,6 +131,8 @@ public class TipDetector {
             if (cluster.metadata == null || cluster.percentClusterFound < MINIMUM_PERCENTAGE_FOUND) continue;
 
             String name = cluster.metadata.name;
+
+            // Math.abs(cluster.ftcPose.roll) < 90 is up
             if ((isRed && name.startsWith("R")) || (!isRed && name.startsWith("B"))) {
                 tippedThisFrame = true;
                 break;

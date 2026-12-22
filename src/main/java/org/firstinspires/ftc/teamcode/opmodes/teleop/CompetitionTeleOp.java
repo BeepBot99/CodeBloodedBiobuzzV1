@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
+import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import dev.nextftc.telemetry.Telemetry;
@@ -14,6 +15,14 @@ public class CompetitionTeleOp extends RobotOpMode {
         flywheel.on();
         intake.lower.on();
         turret.on();
+    }
+
+    @Override
+    public void init_loop() {
+        Telemetry.log("Robot/Loop/Time (ms)", loopTimer.milliseconds());
+        loopTimer.reset();
+
+        FtcTelemetry.update();
     }
 
     @Override
@@ -59,9 +68,5 @@ public class CompetitionTeleOp extends RobotOpMode {
         drivetrain.setPose(pose);
         gamepad1.rumble(500);
         gamepad2.rumble(500);
-    }
-
-    {
-        isAuto = false;
     }
 }
