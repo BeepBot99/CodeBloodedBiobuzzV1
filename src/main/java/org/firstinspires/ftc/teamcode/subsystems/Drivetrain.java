@@ -215,6 +215,7 @@ public class Drivetrain {
 
             profiler.start("Drivetrain Telemetry");
             table.log("Heading Target", headingLock.getLockedTarget());
+            table.log("Pose", follower.pose());
             table.log("Pose x", follower.pose().x());
             table.log("Pose y", follower.pose().y());
             table.log("Pose heading (deg)", Math.toDegrees(follower.pose().heading()));

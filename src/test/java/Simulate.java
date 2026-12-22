@@ -1,6 +1,9 @@
 import android.os.Environment;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import dev.nextftc.telemetry.Telemetry;
+import dev.nextftc.telemetry.TelemetryType;
+import dev.nextftc.telemetry.nt.NT4Backend;
+import dev.nextftc.telemetry.nt.NT4Server;
 import org.codeblooded.ftcodesim.ascope.boundaries.MotionVector;
 import org.codeblooded.ftcodesim.hardware.devices.SimMotor;
 import org.codeblooded.ftcodesim.ascope.SeasonField;
@@ -16,12 +19,11 @@ import org.codeblooded.ftcodesim.input.DefaultKeybinds;
 import org.codeblooded.ftcodesim.simulator.FTCodeSim;
 import org.firstinspires.ftc.teamcode.control.ShootingController;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.util.PoseStructs;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
-
-import java.io.File;
 import java.io.IOException;
 
 @RunWith(RobolectricTestRunner.class)
@@ -82,9 +84,16 @@ public class Simulate {
         simConfig.loopTimeMs = 10;
         simConfig.field = SeasonField.BIOBUZZ;
         simConfig.autoConfigureAscope = true;
+//
+//        RLOGTelemetry simBackend = new RLOGTelemetry();
+//        Telemetry.getRegistry().register(simBackend);
 
-        RLOGTelemetry simBackend = new RLOGTelemetry();
-        Telemetry.getRegistry().register(simBackend);
+        PoseStructs.register();
+
+        NT4Server server = new NT4Server(5810);
+        NT4Backend backend = new NT4Backend(server);
+        Telemetry.getRegistry().register(backend);
+        server.start();
 
         FTCodeSim sim = new FTCodeSim(simConfig);
 
@@ -132,6 +141,7 @@ public class Simulate {
 
         sim.run();
 
-        simBackend.close();
+        server.close();
+        //simBackend.close();
     }
 }
