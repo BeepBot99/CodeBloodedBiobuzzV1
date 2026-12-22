@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.util.Profiler;
 import java.util.function.Supplier;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
+import static org.firstinspires.ftc.teamcode.util.Context.useBlaze;
 
 @Config
 public class Drivetrain {
@@ -209,7 +210,7 @@ public class Drivetrain {
         return infinite(() -> {
             profiler.start("Drivetrain Periodic");
             profiler.start("Follower Update");
-            follower.update();
+            if (!useBlaze) follower.update();
             profiler.end("Follower Update");
             transferPose = pose();
 

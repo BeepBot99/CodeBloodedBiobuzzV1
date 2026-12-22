@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
+import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import dev.nextftc.telemetry.Telemetry;
@@ -10,6 +11,7 @@ import org.firstinspires.ftc.teamcode.opmodes.RobotOpMode;
 public class CompetitionTeleOp extends RobotOpMode {
     @Override
     public void start() {
+        super.start();
         flywheel.on();
         intake.lower.on();
         turret.on();
