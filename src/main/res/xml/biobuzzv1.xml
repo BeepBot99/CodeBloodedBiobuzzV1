@@ -11,16 +11,15 @@
             <RevTouchSensor name="pollenSensor3" port="5"/>
             <RevTouchSensor name="pollenSensor4" port="6"/>
             <goBILDAPinpoint name="pinpoint" port="0" bus="3"/>
-            <Webcam name="AprilTagWebcam" serialNumber="UC762"/>
         </LynxModule>
         <LynxModule name="Expansion Hub 2" port="2">
             <goBILDA5202SeriesMotor name="frontRight" port="0"/>
             <goBILDA5202SeriesMotor name="frontLeft" port="1"/>
             <goBILDA5202SeriesMotor name="backRight" port="2"/>
             <goBILDA5202SeriesMotor name="backLeft" port="3"/>
-            <Servo name="corbiculaRight" port="2"/>
-            <Servo name="corbiculaLeft" port="4"/>
+            <Servo name="corbicula" port="4"/>
         </LynxModule>
     </LynxUsbDevice>
+    <Webcam name="AprilTagWebcam" serialNumber="UC762"/>
 </Robot>
 

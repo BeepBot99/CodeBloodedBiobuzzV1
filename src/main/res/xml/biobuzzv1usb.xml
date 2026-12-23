@@ -11,7 +11,6 @@
             <RevTouchSensor name="pollenSensor3" port="5"/>
             <RevTouchSensor name="pollenSensor4" port="6"/>
             <goBILDAPinpoint name="pinpoint" port="0" bus="3"/>
-            <Webcam name="AprilTagWebcam" serialNumber="UC762"/>
         </LynxModule>
     </LynxUsbDevice>
     <LynxUsbDevice name="Expansion Hub Portal 1" serialNumber="DQ2BC4A2">
@@ -23,4 +22,5 @@
             <Servo name="corbicula" port="4"/>
         </LynxModule>
     </LynxUsbDevice>
+    <Webcam name="AprilTagWebcam" serialNumber="UC762"/>
 </Robot>

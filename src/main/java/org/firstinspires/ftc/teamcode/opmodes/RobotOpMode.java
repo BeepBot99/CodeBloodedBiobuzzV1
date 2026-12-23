@@ -71,7 +71,7 @@ public abstract class RobotOpMode extends OpMode {
                 Telemetry.log("Pedro/Loop/Time (ms)", pedroTimer.milliseconds());
                 pedroTimer.reset();
                 drivetrain.follower.update();
-            }); // not thread safe
+            });
         }
 
         schedule(

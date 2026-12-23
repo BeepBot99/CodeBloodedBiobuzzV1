@@ -63,7 +63,6 @@ public class IntakeShaft {
     }
 
     public void periodic(boolean logCurrent) {
-        double velocity = motor.getVelocity();
         double output = 0;
 
         switch (mode) {
@@ -73,6 +72,7 @@ public class IntakeShaft {
                 break;
 
             case VELOCITY:
+                double velocity = motor.getVelocity();
                 double error = target - velocity;
                 double desiredVoltage = velocityController.calculate(
                         target, error
@@ -82,12 +82,12 @@ public class IntakeShaft {
                 table.log("DesiredVoltage", desiredVoltage);
                 table.log("TargetVelocity", target);
                 table.log("Error", error);
+                table.log("Velocity", velocity);
                 break;
         }
 
         motor.setPower(output);
 
-        table.log("Velocity", velocity);
         table.log("Power", motor.getPower());
         table.log("Mode", mode.toString());
 

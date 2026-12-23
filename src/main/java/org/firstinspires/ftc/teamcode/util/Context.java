@@ -14,7 +14,7 @@ import java.io.File;
 @Config("Settings")
 public final class Context implements AutoCloseable {
     public static boolean usePhoton = false;
-    public static boolean useBlaze = true;
+    public static boolean useBlaze = false;
     public static boolean liveTelemetryServer = true;
     public static boolean driverStationTelemetry = true;
     public static boolean logTelemetryToFile = true;

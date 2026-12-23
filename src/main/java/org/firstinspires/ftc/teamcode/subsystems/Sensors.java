@@ -12,6 +12,8 @@ import static com.pedropathing.ivy.commands.Commands.infinite;
 
 @Config
 public class Sensors {
+    public static boolean enabled = false;
+
     private final TelemetryTable table = Telemetry.table("Sensors");
 
     private final RevTouchSensor pollenSensor1;
@@ -32,19 +34,20 @@ public class Sensors {
 
     public Command periodic() {
         return infinite(() -> {
+            if (!enabled) return;
             profiler.start("Sensors");
             lastSeen4 = ballCount() == 4 ? System.nanoTime() : 0;
 
             table.log("Transfer/1/Active", hasBall1());
-            table.log("Transfer/4/Active", hasBall2());
-            table.log("Transfer/2/Active", hasBall3());
-            table.log("Transfer/3/Active", hasBall4());
+            table.log("Transfer/2/Active", hasBall2());
+            table.log("Transfer/3/Active", hasBall3());
+            table.log("Transfer/4/Active", hasBall4());
             profiler.end("Sensors");
         });
     }
 
     public boolean hasBall1() {
-        return !pollenSensor1.isPressed();
+        return pollenSensor1.isPressed();
     }
 
     public boolean hasBall2() {
@@ -52,7 +55,7 @@ public class Sensors {
     }
 
     public boolean hasBall3() {
-        return !pollenSensor3.isPressed();
+        return !pollenSensor3.isPressed();  // 3rd one broken, always true or always false
     }
 
     public boolean hasBall4() {
