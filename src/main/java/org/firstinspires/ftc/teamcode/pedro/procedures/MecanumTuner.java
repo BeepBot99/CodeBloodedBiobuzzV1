@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.pedro.procedures;
 import com.pedropathing.tuning.autotune.*;
 import com.pedropathing.tuning.autotune.Display.FourWheelBot.Wheel;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 enum Direction {
     @DisplayName("Forward") FORWARD,
@@ -86,8 +87,9 @@ class SpinMotor extends TuningOpMode<Void> {
     @Override
     protected Void runTuningOpMode() {
         DcMotor motor = hardwareMap.dcMotor.get(name);
+        motor.setDirection(DcMotorSimple.Direction.FORWARD);
         waitForStart();
-        motor.setPower(0.5);
+        motor.setPower(0.35);
         while (opModeIsActive()) {
         }
         motor.setPower(0);
