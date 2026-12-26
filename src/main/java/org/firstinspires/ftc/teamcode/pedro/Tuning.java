@@ -24,7 +24,7 @@ public class Tuning {
 
     @Tuner(name = "Tests")
     public static Procedure tests() {
-        return new Tests(h -> new Follower(new PinpointLocalizer(h, Constants.localizerConfig), new Mecanum(h, Constants.drivetrainConfig), new Foresight(Constants.foresightConfig)));
+        return new Tests( h -> new Mecanum(h, Constants.drivetrainConfig), h -> new PinpointLocalizer(h, Constants.localizerConfig), () -> new Foresight(Constants.foresightConfig));
     }
 
     @Tuner(name = "SOTM Tuner")
